@@ -1,0 +1,167 @@
+@page
+@inject ICurrentUserAccessor CurrentUser
+@{
+    ViewData["Title"] = "Publicações";
+}
+
+<div class="page-header d-flex flex-wrap align-items-end justify-content-between gap-2" data-pode-editar="@CurrentUser.IsCurador.ToString().ToLowerInvariant()" id="acervoRoot">
+    <div>
+        <h1 class="page-title">Publicações</h1>
+        <p class="page-subtitle">Referências técnicas, resoluções e documentos catalogados com controle de versões.</p>
+    </div>
+    @if (CurrentUser.IsCurador)
+    {
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#modalCadastrosAux">
+                <i class="bi bi-sliders me-1"></i>Fontes e categorias
+            </button>
+            <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalNovaPublicacao">
+                <i class="bi bi-plus-lg me-1"></i>Nova publicação
+            </button>
+        </div>
+    }
+</div>
+
+<div class="obs-card p-3 mb-3">
+    <form id="formFiltrosAcervo" class="row g-2 align-items-center">
+        <div class="col-md-5">
+            <input id="filtroTitulo" class="form-control form-control-sm" placeholder="Buscar por título da publicação..." />
+        </div>
+        <div class="col-md-3">
+            <select id="filtroCategoriaId" class="form-select form-select-sm">
+                <option value="">Todas as categorias</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <div class="form-check mb-0">
+                <input id="filtroSemCategoria" class="form-check-input" type="checkbox" />
+                <label for="filtroSemCategoria" class="form-check-label small text-muted">Sem categoria</label>
+            </div>
+        </div>
+        <div class="col-md-2 text-end">
+            <button type="submit" class="btn btn-sm btn-outline-primary w-100">Aplicar filtros</button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Publicação</th>
+                    <th>Datas</th>
+                    <th>Categorias</th>
+                    <th>Versão atual</th>
+                    <th class="text-end">Ações</th>
+                </tr>
+            </thead>
+            <tbody id="tbodyPublicacoes">
+                <tr><td colspan="5" class="text-center text-muted py-4 small">Carregando publicações...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@if (CurrentUser.IsCurador)
+{
+    <div class="modal fade" id="modalNovaPublicacao" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <form id="formNovaPublicacao" enctype="multipart/form-data">
+                    <div class="modal-header">
+                        <h5 class="modal-title fs-6 fw-bold">Nova publicação</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body row g-3">
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Título</label>
+                            <input name="titulo" class="form-control" maxlength="250" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Tipo documental</label>
+                            <input name="tipo" class="form-control" value="Referência Técnica" maxlength="50" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Fonte emissora</label>
+                            <select name="fonteId" id="selectFontePub" class="form-select" required></select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Endereço da página oficial</label>
+                            <input name="endereco" type="url" class="form-control" placeholder="https://..." maxlength="255" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Data de publicação no site</label>
+                            <input name="dataSite" type="date" class="form-control" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Data da obra</label>
+                            <input name="dataObra" type="date" class="form-control" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Obra vinculada</label>
+                            <select name="obraId" id="selectObraPub" class="form-select"></select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Categorias</label>
+                            <div class="d-flex flex-wrap gap-3" id="checksCategoriasPub"></div>
+                        </div>
+                        <div class="col-12 border-top pt-3">
+                            <label class="form-label small fw-semibold">Arquivo PDF da publicação (opcional)</label>
+                            <input name="arquivoPdf" type="file" accept=".pdf,application/pdf" class="form-control form-control-sm" />
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="checkbox" name="extrairPaginas" value="true" id="chkExtrairNovo" checked />
+                                <label class="form-check-label small text-muted" for="chkExtrairNovo">
+                                    Extrair e indexar automaticamente o texto de todas as páginas para a busca
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-sm btn-primary">Salvar publicação</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalCadastrosAux" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fs-6 fw-bold">Gerenciar fontes, categorias e edições</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body d-flex flex-column gap-4">
+                    <form id="formNovaFonte" class="row g-2 border-bottom pb-3">
+                        <div class="col-12 small fw-semibold">Cadastrar nova fonte</div>
+                        <div class="col-md-4"><input name="nome" class="form-control form-control-sm" placeholder="Nome da instituição" required /></div>
+                        <div class="col-md-3"><input name="tipo" class="form-control form-control-sm" placeholder="Tipo" required /></div>
+                        <div class="col-md-3"><input name="endereco" type="url" class="form-control form-control-sm" placeholder="https://..." required /></div>
+                        <div class="col-md-2"><button type="submit" class="btn btn-sm btn-primary w-100">Salvar</button></div>
+                    </form>
+
+                    <form id="formNovaCategoria" class="row g-2 border-bottom pb-3">
+                        <div class="col-12 small fw-semibold">Cadastrar nova categoria</div>
+                        <div class="col-md-4"><input name="nome" class="form-control form-control-sm" placeholder="Nome da categoria" required /></div>
+                        <div class="col-md-6"><input name="descricao" class="form-control form-control-sm" placeholder="Descrição breve" /></div>
+                        <div class="col-md-2"><button type="submit" class="btn btn-sm btn-primary w-100">Salvar</button></div>
+                    </form>
+
+                    <form id="formNovoVinculo" class="row g-2">
+                        <div class="col-12 small fw-semibold">Relacionar edições da mesma obra</div>
+                        <div class="col-md-5"><select name="publicacaoAntigaId" id="selectVinculoAntiga" class="form-select form-select-sm" required></select></div>
+                        <div class="col-md-5"><select name="publicacaoRecenteId" id="selectVinculoRecente" class="form-select form-select-sm" required></select></div>
+                        <div class="col-md-2"><button type="submit" class="btn btn-sm btn-primary w-100">Vincular</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/js/Services/acervoService.js" asp-append-version="true"></script>
+    <script src="~/js/pages/acervo.js" asp-append-version="true"></script>
+}

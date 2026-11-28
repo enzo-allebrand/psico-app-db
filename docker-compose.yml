@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: db-psico-observatorio
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: observatorio_psico
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata_psico_observatorio:/var/lib/postgresql/data
+      - ../etapa3/01-ddl-observatorio.sql:/docker-entrypoint-initdb.d/01-ddl-observatorio.sql:ro
+      - ../etapa3/02-carga-observatorio.sql:/docker-entrypoint-initdb.d/02-carga-observatorio.sql:ro
+      - ../etapa3/04-logica-observatorio.sql:/docker-entrypoint-initdb.d/04-logica-observatorio.sql:ro
+      - ../etapa3/05-explain-observatorio.sql:/docker-entrypoint-initdb.d/05-explain-observatorio.sql:ro
+      - ../etapa3/06-lgpd-guardrail-observatorio.sql:/docker-entrypoint-initdb.d/06-lgpd-guardrail-observatorio.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d observatorio_psico"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: web-psico-observatorio
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DbConnection: "Host=postgres;Port=5432;Database=observatorio_psico;Username=postgres;Password=postgres;"
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata_psico_observatorio:

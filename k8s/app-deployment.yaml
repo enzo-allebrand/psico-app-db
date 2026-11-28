@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: observatorio-web
+  namespace: psico-observatorio
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: observatorio-web
+  template:
+    metadata:
+      labels:
+        app: observatorio-web
+    spec:
+      containers:
+        - name: observatorio-web
+          image: observatorio-web:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: observatorio-config
+            - secretRef:
+                name: observatorio-secret
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20

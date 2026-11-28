@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: observatorio-config
+  namespace: psico-observatorio
+data:
+  ASPNETCORE_ENVIRONMENT: "Production"

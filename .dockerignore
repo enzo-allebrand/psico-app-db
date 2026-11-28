@@ -1,0 +1,9 @@
+**/bin/
+**/obj/
+**/.vs/
+**/.idea/
+*.user
+*.suo
+k8s/
+docker-compose.yml
+README.md

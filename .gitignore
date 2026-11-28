@@ -1,0 +1,35 @@
+# Build / .NET
+[Bb]in/
+[Oo]bj/
+[Tt]est[Rr]esults/
+[Ll]og/
+[Ll]ogs/
+*.log
+*.nupkg
+*.snupkg
+artifacts/
+project.lock.json
+project.fragment.lock.json
+
+# Configurações locais / credenciais de desenvolvimento
+**/appsettings.Development.json
+**/appsettings.Local.json
+.env
+.env.*
+
+# IDEs e editores (Rider, Visual Studio, VS Code)
+.idea/
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+*.swp
+*~
+
+# Sistema Operacional
+.DS_Store
+Thumbs.db
+desktop.ini

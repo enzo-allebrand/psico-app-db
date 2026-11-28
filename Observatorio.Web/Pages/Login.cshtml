@@ -1,0 +1,73 @@
+@page
+@{
+    ViewData["Title"] = "Entrar";
+    if (User.Identity?.IsAuthenticated == true)
+    {
+        Response.Redirect("/");
+        return;
+    }
+}
+
+<div class="auth-split">
+    <section class="auth-brand-pane d-none d-lg-flex">
+        <div class="d-flex align-items-center gap-2">
+            <span class="brand-mark" style="background: rgba(255,255,255,0.16);"><i class="bi bi-book-half"></i></span>
+            <span class="fw-semibold fs-6">Observatório de Políticas Públicas</span>
+        </div>
+
+        <div class="my-auto" style="max-width: 460px;">
+            <p class="text-uppercase small fw-semibold mb-2" style="letter-spacing: 0.08em; color: #93c5fd;">
+                Acervo Técnico · CREPOP / CFP
+            </p>
+            <h1 class="display-6 fw-bold mb-3" style="letter-spacing: -0.025em;">
+                Consulta qualificada às Referências Técnicas em Psicologia.
+            </h1>
+            <p class="mb-0" style="color: rgba(248, 250, 252, 0.78); line-height: 1.65;">
+                Localize orientações técnicas com indicação exata da edição vigente, paginação editorial e fonte oficial,
+                com rastreabilidade de legislação citada e proteção ao sigilo profissional.
+            </p>
+        </div>
+
+        <div class="small" style="color: rgba(248, 250, 252, 0.6);">
+            SETREM · Observatório de Políticas Públicas · Edição 2026
+        </div>
+    </section>
+
+    <section class="auth-form-pane">
+        <div class="auth-box">
+            <div class="d-flex align-items-center gap-2 mb-4 d-lg-none">
+                <span class="brand-mark"><i class="bi bi-book-half"></i></span>
+                <span class="fw-bold">Observatório CREPOP</span>
+            </div>
+
+            <h2 class="h4 fw-bold mb-1">Acessar o portal</h2>
+            <p class="text-muted small mb-4">Entre com seu e-mail institucional e senha.</p>
+
+            <div id="alertaLogin"></div>
+
+            <form id="formLogin">
+                <div class="mb-3">
+                    <label for="loginEmail" class="form-label small fw-semibold">E-mail</label>
+                    <input id="loginEmail" name="email" type="email" class="form-control" autocomplete="username" placeholder="nome@instituicao.gov.br" required />
+                </div>
+                <div class="mb-4">
+                    <label for="loginSenha" class="form-label small fw-semibold">Senha</label>
+                    <input id="loginSenha" name="senha" type="password" class="form-control" autocomplete="current-password" placeholder="••••••••" required />
+                </div>
+                <button id="btnEntrar" type="submit" class="btn btn-primary w-100 fw-semibold py-2">
+                    Entrar
+                </button>
+            </form>
+
+            <div class="mt-4 pt-3 border-top text-center small text-muted">
+                Ainda não possui acesso?
+                <a asp-page="/Cadastro" class="fw-semibold text-decoration-none ms-1">Criar conta</a>
+            </div>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script src="~/js/Services/loginService.js" asp-append-version="true"></script>
+    <script src="~/js/pages/login.js" asp-append-version="true"></script>
+}

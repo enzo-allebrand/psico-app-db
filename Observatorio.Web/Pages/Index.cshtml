@@ -1,0 +1,137 @@
+@page
+@inject ICurrentUserAccessor CurrentUser
+@{
+    ViewData["Title"] = "Início";
+}
+
+<div class="page-header d-flex flex-wrap align-items-end justify-content-between gap-2">
+    <div>
+        <h1 class="page-title">Olá, @CurrentUser.Nome.Split(' ')[0]</h1>
+        <p class="page-subtitle">Portal de consulta às Referências Técnicas do CREPOP e legislação correlata.</p>
+    </div>
+    <span class="obs-tag">
+        <i class="bi bi-geo-alt"></i>@CurrentUser.Municipio
+    </span>
+</div>
+
+<div class="obs-card p-4 mb-4">
+    <form method="get" asp-page="/Busca" class="row g-2 align-items-center">
+        <div class="col-lg-9">
+            <label for="buscaRapida" class="form-label small fw-semibold mb-1">Pesquisar no acervo técnico</label>
+            <div class="input-group">
+                <span class="input-group-text bg-transparent"><i class="bi bi-search text-muted"></i></span>
+                <input id="buscaRapida" name="termo" class="form-control" placeholder="Digite um tema, termo técnico ou número de lei (ex.: sigilo, 10.216, acolhimento)..." />
+            </div>
+        </div>
+        <div class="col-lg-3 d-grid align-self-end">
+            <button type="submit" class="btn btn-primary fw-medium">Ir para pesquisa</button>
+        </div>
+    </form>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-tile h-100">
+            <div class="stat-label">Publicações no acervo</div>
+            <div class="stat-value" id="kpiPublicacoes">—</div>
+            <div class="stat-foot" id="kpiVersoes">Carregando...</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-tile h-100">
+            <div class="stat-label">Páginas pesquisáveis</div>
+            <div class="stat-value" id="kpiPaginas">—</div>
+            <div class="stat-foot">Indexadas por texto integral</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-tile h-100">
+            <div class="stat-label">Classificações por eixo</div>
+            <div class="stat-value" id="kpiClassificacoes">—</div>
+            <div class="stat-foot" id="kpiPendentesIa">Carregando...</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-tile h-100">
+            <div class="stat-label">Leis citadas mapeadas</div>
+            <div class="stat-value" id="kpiLeis">—</div>
+            <div class="stat-foot" id="kpiLeisPendentes">Carregando...</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <span>Histórico de edições revisadas</span>
+                <a asp-page="/Acervo" class="btn btn-sm btn-link text-decoration-none p-0">Ver todas as publicações</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Obra</th>
+                            <th>Edição anterior</th>
+                            <th>Edição vigente</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyVinculosEdicao">
+                        <tr><td colspan="3" class="text-center text-muted py-4 small">Carregando...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">Acesso rápido</div>
+            <div class="list-group list-group-flush">
+                <a asp-page="/Busca" class="list-group-item list-group-item-action bg-transparent d-flex align-items-center justify-content-between py-3">
+                    <div>
+                        <div class="fw-semibold small">Pesquisa por palavra-chave</div>
+                        <div class="text-muted" style="font-size:0.78rem">Encontre trechos com página exata para citação</div>
+                    </div>
+                    <i class="bi bi-chevron-right text-muted small"></i>
+                </a>
+                <a asp-page="/Acervo" class="list-group-item list-group-item-action bg-transparent d-flex align-items-center justify-content-between py-3">
+                    <div>
+                        <div class="fw-semibold small">Catálogo de publicações</div>
+                        <div class="text-muted" style="font-size:0.78rem">Consulte versões, datas oficiais e downloads</div>
+                    </div>
+                    <i class="bi bi-chevron-right text-muted small"></i>
+                </a>
+                <a asp-page="/Leis" class="list-group-item list-group-item-action bg-transparent d-flex align-items-center justify-content-between py-3">
+                    <div>
+                        <div class="fw-semibold small">Legislação referenciada</div>
+                        <div class="text-muted" style="font-size:0.78rem">Acompanhe vigência e páginas que citam cada lei</div>
+                    </div>
+                    <i class="bi bi-chevron-right text-muted small"></i>
+                </a>
+                <a asp-page="/Estudo" class="list-group-item list-group-item-action bg-transparent d-flex align-items-center justify-content-between py-3">
+                    <div>
+                        <div class="fw-semibold small">Minhas listas e anotações</div>
+                        <div class="text-muted" style="font-size:0.78rem">Organize leituras e consulte seu histórico privado</div>
+                    </div>
+                    <i class="bi bi-chevron-right text-muted small"></i>
+                </a>
+                @if (CurrentUser.IsCurador)
+                {
+                    <a asp-page="/Curadoria" class="list-group-item list-group-item-action bg-transparent d-flex align-items-center justify-content-between py-3">
+                        <div>
+                            <div class="fw-semibold small">Fila de curadoria</div>
+                            <div class="text-muted" style="font-size:0.78rem" id="atalhoCuradoriaSub">Revisar classificações pendentes</div>
+                        </div>
+                        <i class="bi bi-chevron-right text-muted small"></i>
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/Services/indexService.js" asp-append-version="true"></script>
+    <script src="~/js/pages/index.js" asp-append-version="true"></script>
+}

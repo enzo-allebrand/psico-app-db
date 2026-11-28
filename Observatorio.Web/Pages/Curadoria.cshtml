@@ -1,0 +1,81 @@
+@page
+@{
+    ViewData["Title"] = "Curadoria Editorial";
+}
+
+<div class="page-header d-flex flex-wrap align-items-end justify-content-between gap-2">
+    <div>
+        <h1 class="page-title">Curadoria Editorial</h1>
+        <p class="page-subtitle">Revisão e homologação de classificações temáticas sugeridas automaticamente ou cadastradas manualmente.</p>
+    </div>
+    <div class="btn-group btn-group-sm" id="filtroOrigemGroup">
+        <button type="button" class="btn btn-primary" data-origem="">Todas</button>
+        <button type="button" class="btn btn-outline-secondary" data-origem="IA">Pendentes de revisão</button>
+        <button type="button" class="btn btn-outline-secondary" data-origem="Curador">Homologadas</button>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">Classificações por eixo temático</div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Publicação</th>
+                            <th>Eixo temático</th>
+                            <th>Situação</th>
+                            <th class="text-end">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyClassificacoes">
+                        <tr><td colspan="4" class="text-center text-muted py-4 small">Carregando...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 d-flex flex-column gap-3">
+        <div class="card">
+            <div class="card-header">Atribuir eixo temático</div>
+            <div class="card-body">
+                <form id="formNovaClassificacao" class="d-flex flex-column gap-3">
+                    <div>
+                        <label class="form-label small fw-semibold">Publicação</label>
+                        <select name="publicacaoId" id="selectPubCuradoria" class="form-select form-select-sm" required></select>
+                    </div>
+                    <div>
+                        <label class="form-label small fw-semibold">Eixo temático</label>
+                        <select name="eixoId" id="selectEixoCuradoria" class="form-select form-select-sm" required></select>
+                    </div>
+                    <div>
+                        <label class="form-label small fw-semibold">Origem da classificação</label>
+                        <select name="origem" class="form-select form-select-sm">
+                            <option value="Curador">Curadoria (já homologada)</option>
+                            <option value="IA">Sugestão automática (pendente)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-sm btn-primary">Salvar classificação</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Eixos temáticos</div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush small mb-3" id="listaEixos"></ul>
+                <form id="formNovoEixo" class="d-flex gap-2">
+                    <input name="nome" class="form-control form-control-sm" placeholder="Novo eixo..." required />
+                    <button type="submit" class="btn btn-sm btn-outline-primary">Adicionar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/Services/curadoriaService.js" asp-append-version="true"></script>
+    <script src="~/js/pages/curadoria.js" asp-append-version="true"></script>
+}

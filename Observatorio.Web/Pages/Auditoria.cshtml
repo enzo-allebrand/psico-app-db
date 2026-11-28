@@ -1,0 +1,40 @@
+@page
+@{
+    ViewData["Title"] = "Auditoria";
+}
+
+<div class="page-header d-flex flex-wrap align-items-end justify-content-between gap-2">
+    <div>
+        <h1 class="page-title">Registro de Auditoria</h1>
+        <p class="page-subtitle">Histórico automático de inclusões, alterações e remoções no catálogo e nas classificações editoriais.</p>
+    </div>
+    <div class="btn-group btn-group-sm" id="filtroTabelaGroup">
+        <button type="button" class="btn btn-primary" data-tabela="">Todos</button>
+        <button type="button" class="btn btn-outline-secondary" data-tabela="classificacao">Classificações</button>
+        <button type="button" class="btn btn-outline-secondary" data-tabela="publicacao">Publicações</button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Data / Hora</th>
+                    <th>Entidade</th>
+                    <th>Ação</th>
+                    <th>Origem</th>
+                    <th>Detalhes da alteração</th>
+                </tr>
+            </thead>
+            <tbody id="tbodyAuditoria">
+                <tr><td colspan="5" class="text-center text-muted py-4 small">Carregando...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/Services/auditoriaService.js" asp-append-version="true"></script>
+    <script src="~/js/pages/auditoria.js" asp-append-version="true"></script>
+}

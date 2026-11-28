@@ -1,0 +1,114 @@
+@page
+@inject ICurrentUserAccessor CurrentUser
+@{
+    ViewData["Title"] = "Legislação Citada";
+}
+
+<div class="page-header d-flex flex-wrap align-items-end justify-content-between gap-2" id="leisRoot" data-pode-editar="@CurrentUser.IsCurador.ToString().ToLowerInvariant()">
+    <div>
+        <h1 class="page-title">Legislação Citada</h1>
+        <p class="page-subtitle">Acompanhamento de leis referenciadas nas publicações, vigência atual e status de incorporação ao acervo.</p>
+    </div>
+    @if (CurrentUser.IsCurador)
+    {
+        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalNovaLei">
+            <i class="bi bi-plus-lg me-1"></i>Catalogar lei
+        </button>
+    }
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header">Normas mapeadas</div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Lei e ementa</th>
+                            <th>Vigência</th>
+                            <th>Acervo</th>
+                            <th class="text-center">Citações</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyLeis">
+                        <tr><td colspan="5" class="text-center text-muted py-4 small">Carregando...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Ocorrências nas publicações</span>
+                <button type="button" id="btnLimparFiltroLei" class="btn btn-sm btn-link text-decoration-none p-0 d-none">Ver todas</button>
+            </div>
+            <div class="list-group list-group-flush" id="listaCitacoes">
+                <div class="p-4 small text-muted text-center">Carregando...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (CurrentUser.IsCurador)
+{
+    <div class="modal fade" id="modalNovaLei" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <form id="formNovaLei">
+                    <div class="modal-header">
+                        <h5 class="modal-title fs-6 fw-bold">Catalogar legislação</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Número</label>
+                            <input name="numero" class="form-control" placeholder="Ex.: 8.069/1990" maxlength="30" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Data da norma</label>
+                            <input name="dataLei" type="date" class="form-control" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Situação de vigência</label>
+                            <select name="situacaoVigencia" class="form-select">
+                                <option value="Em vigor">Em vigor</option>
+                                <option value="Alterada">Alterada</option>
+                                <option value="Revogada">Revogada</option>
+                                <option value="A confirmar">A confirmar</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Ementa</label>
+                            <textarea name="ementa" class="form-control" rows="2" required></textarea>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Data da conferência</label>
+                            <input name="dataConferencia" type="date" class="form-control" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Fonte oficial</label>
+                            <select name="fonteId" id="selectFonteLei" class="form-select" required></select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Publicação vinculada (opcional)</label>
+                            <select name="publicacaoId" id="selectPubLei" class="form-select"></select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-sm btn-primary">Salvar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/js/Services/leisService.js" asp-append-version="true"></script>
+    <script src="~/js/pages/leis.js" asp-append-version="true"></script>
+}

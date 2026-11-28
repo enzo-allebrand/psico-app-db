@@ -1,0 +1,83 @@
+@page
+@{
+    ViewData["Title"] = "Criar conta";
+}
+
+<div class="auth-split">
+    <section class="auth-brand-pane d-none d-lg-flex">
+        <div class="d-flex align-items-center gap-2">
+            <span class="brand-mark" style="background: rgba(255,255,255,0.16);"><i class="bi bi-book-half"></i></span>
+            <span class="fw-semibold fs-6">Observatório de Políticas Públicas</span>
+        </div>
+
+        <div class="my-auto" style="max-width: 440px;">
+            <h1 class="h2 fw-bold mb-3">Solicite seu acesso ao acervo técnico.</h1>
+            <p class="mb-0" style="color: rgba(248, 250, 252, 0.78); line-height: 1.65;">
+                Profissionais da rede, estudantes, curadores e gestores contam com ambientes adequados às suas atribuições,
+                em conformidade com a LGPD e o sigilo profissional.
+            </p>
+        </div>
+
+        <div class="small" style="color: rgba(248, 250, 252, 0.6);">
+            SETREM · Observatório de Políticas Públicas · Edição 2026
+        </div>
+    </section>
+
+    <section class="auth-form-pane">
+        <div class="auth-box" style="max-width: 460px;">
+            <h2 class="h4 fw-bold mb-1">Criar conta</h2>
+            <p class="text-muted small mb-4">Preencha seus dados institucionais para acessar o portal.</p>
+
+            <div id="alertaCadastro"></div>
+
+            <form id="formCadastro">
+                <div class="mb-3">
+                    <label for="cadNome" class="form-label small fw-semibold">Nome completo</label>
+                    <input id="cadNome" name="nome" class="form-control" maxlength="120" required />
+                </div>
+                <div class="mb-3">
+                    <label for="cadEmail" class="form-label small fw-semibold">E-mail</label>
+                    <input id="cadEmail" name="email" type="email" class="form-control" maxlength="120" required />
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="cadSenha" class="form-label small fw-semibold">Senha</label>
+                        <input id="cadSenha" name="senha" type="password" class="form-control" autocomplete="new-password" minlength="4" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label for="cadConfirmarSenha" class="form-label small fw-semibold">Confirmar senha</label>
+                        <input id="cadConfirmarSenha" name="confirmarSenha" type="password" class="form-control" autocomplete="new-password" minlength="4" required />
+                    </div>
+                </div>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label for="cadPerfil" class="form-label small fw-semibold">Perfil de atuação</label>
+                        <select id="cadPerfil" name="perfil" class="form-select">
+                            <option value="profissional">Psicóloga(o) de serviço</option>
+                            <option value="estudante" selected>Estudante de Psicologia</option>
+                            <option value="curador">Curador(a) de acervo</option>
+                            <option value="gestor">Gestor(a) do portal</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="cadMunicipio" class="form-label small fw-semibold">Município</label>
+                        <input id="cadMunicipio" name="municipio" class="form-control" maxlength="80" placeholder="Ex.: Três de Maio" required />
+                    </div>
+                </div>
+                <button id="btnCadastrar" type="submit" class="btn btn-primary w-100 fw-semibold py-2">
+                    Concluir cadastro
+                </button>
+            </form>
+
+            <div class="mt-4 pt-3 border-top text-center small text-muted">
+                Já possui conta?
+                <a asp-page="/Login" class="fw-semibold text-decoration-none ms-1">Voltar ao login</a>
+            </div>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script src="~/js/Services/cadastroService.js" asp-append-version="true"></script>
+    <script src="~/js/pages/cadastro.js" asp-append-version="true"></script>
+}

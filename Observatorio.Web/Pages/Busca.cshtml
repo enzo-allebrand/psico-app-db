@@ -1,0 +1,63 @@
+@page
+@{
+    ViewData["Title"] = "Pesquisar no Acervo";
+}
+
+<div class="page-header">
+    <h1 class="page-title">Pesquisar no Acervo</h1>
+    <p class="page-subtitle">Localize trechos nas referências técnicas com indicação da edição, página editorial e fonte oficial.</p>
+</div>
+
+<div class="obs-card p-4 mb-4">
+    <form id="formBusca" class="row g-3">
+        <div class="col-lg-6">
+            <label for="buscaTermo" class="form-label small fw-semibold">Palavra ou expressão</label>
+            <input id="buscaTermo" name="termo" class="form-control" placeholder="Ex.: sigilo profissional, Lei 10.216, acolhimento..." maxlength="120" required />
+        </div>
+        <div class="col-lg-4">
+            <label for="buscaFinalidade" class="form-label small fw-semibold">Finalidade da consulta</label>
+            <input id="buscaFinalidade" name="finalidade" class="form-control" value="Fundamentação técnica de relatório" list="finalidadesComuns" maxlength="120" required />
+            <datalist id="finalidadesComuns">
+                <option value="Fundamentação técnica de relatório"></option>
+                <option value="Pesquisa acadêmica e estudo"></option>
+                <option value="Verificação de base legal e ética"></option>
+                <option value="Planejamento de ações no serviço"></option>
+            </datalist>
+        </div>
+        <div class="col-lg-2">
+            <label for="buscaPrazo" class="form-label small fw-semibold">Retenção do histórico</label>
+            <select id="buscaPrazo" name="prazoGuardaDias" class="form-select">
+                <option value="15">15 dias</option>
+                <option value="30" selected>30 dias</option>
+                <option value="60">60 dias</option>
+                <option value="90">90 dias</option>
+                <option value="180">180 dias</option>
+                <option value="365">365 dias</option>
+            </select>
+        </div>
+
+        <div class="col-12 d-flex flex-wrap align-items-center justify-content-between gap-2 pt-1">
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                <div class="form-check mb-0">
+                    <input id="buscaIncluirNaoVigentes" name="incluirNaoVigentes" class="form-check-input" type="checkbox" />
+                    <label for="buscaIncluirNaoVigentes" class="form-check-label small text-muted">
+                        Incluir versões arquivadas (citações históricas)
+                    </label>
+                </div>
+                <span class="small text-muted">
+                    <i class="bi bi-shield-check me-1"></i>Não informe dados pessoais de pessoas atendidas.
+                </span>
+            </div>
+            <button id="btnPesquisar" type="submit" class="btn btn-primary px-4 fw-medium">
+                <i class="bi bi-search me-1"></i>Pesquisar
+            </button>
+        </div>
+    </form>
+</div>
+
+<div id="areaResultados"></div>
+
+@section Scripts {
+    <script src="~/js/Services/buscaService.js" asp-append-version="true"></script>
+    <script src="~/js/pages/busca.js" asp-append-version="true"></script>
+}

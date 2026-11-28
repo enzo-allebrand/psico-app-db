@@ -1,0 +1,65 @@
+@page
+@{
+    ViewData["Title"] = "Indicadores e LGPD";
+}
+
+<div class="page-header d-flex flex-wrap align-items-end justify-content-between gap-2">
+    <div>
+        <h1 class="page-title">Indicadores de Uso e LGPD</h1>
+        <p class="page-subtitle">Acompanhamento territorial agregado com proteção ao sigilo profissional e controle de retenção de dados.</p>
+    </div>
+    <button type="button" id="btnExpurgar" class="btn btn-outline-danger btn-sm" disabled>
+        <i class="bi bi-trash3 me-1"></i>Expurgar registros vencidos (<span id="lblExpurgarQtd">0</span>)
+    </button>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-tile">
+            <div class="stat-label">Consultas no prazo de retenção</div>
+            <div class="stat-value" id="kpiConsultasAtivas">—</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-tile">
+            <div class="stat-label">Registros com prazo vencido</div>
+            <div class="stat-value" id="kpiConsultasExpiradas">—</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-tile">
+            <div class="stat-label">Agrupamentos territoriais</div>
+            <div class="stat-value" id="kpiGrupos">—</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span>Consultas agregadas por município e perfil</span>
+        <span class="small text-muted fw-normal">
+            <i class="bi bi-shield-check me-1"></i>Termos com menos de 2 usuários distintos no grupo são ocultados automaticamente.
+        </span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Município</th>
+                    <th>Perfil</th>
+                    <th>Termo pesquisado</th>
+                    <th class="text-end">Consultas</th>
+                    <th class="text-end">Usuários distintos</th>
+                </tr>
+            </thead>
+            <tbody id="tbodyMetricas">
+                <tr><td colspan="5" class="text-center text-muted py-4 small">Carregando...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/Services/gestaoService.js" asp-append-version="true"></script>
+    <script src="~/js/pages/gestao.js" asp-append-version="true"></script>
+}

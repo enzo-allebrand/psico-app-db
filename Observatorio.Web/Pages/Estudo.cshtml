@@ -1,0 +1,106 @@
+@page
+@{
+    ViewData["Title"] = "Meus Estudos";
+}
+
+<div class="page-header d-flex flex-wrap align-items-end justify-content-between gap-2">
+    <div>
+        <h1 class="page-title">Meus Estudos</h1>
+        <p class="page-subtitle">Espaço privado para listas de leitura, anotações pessoais e histórico recente de pesquisas.</p>
+    </div>
+    <a asp-page="/Busca" class="btn btn-primary btn-sm">
+        <i class="bi bi-search me-1"></i>Pesquisar referências
+    </a>
+</div>
+
+<ul class="nav nav-tabs mb-4" id="estudoTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="tab-listas" data-bs-toggle="tab" data-bs-target="#pane-listas" type="button" role="tab">
+            Listas de leitura <span class="obs-tag ms-1" id="cntListas">0</span>
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-anotacoes" data-bs-toggle="tab" data-bs-target="#pane-anotacoes" type="button" role="tab">
+            Anotações <span class="obs-tag ms-1" id="cntAnotacoes">0</span>
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-historico" data-bs-toggle="tab" data-bs-target="#pane-historico" type="button" role="tab">
+            Histórico de buscas <span class="obs-tag ms-1" id="cntHistorico">0</span>
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade show active" id="pane-listas" role="tabpanel">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header">Nova lista de leitura</div>
+                    <div class="card-body">
+                        <form id="formCriarLista" class="d-flex flex-column gap-2">
+                            <input name="nomeLista" class="form-control form-control-sm" maxlength="80" placeholder="Ex.: Ética e Sigilo no SUAS" required />
+                            <button type="submit" class="btn btn-sm btn-primary">Criar lista</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-8" id="areaMinhasListas">
+                <div class="obs-card p-4 text-center text-muted small">Carregando...</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tab-pane fade" id="pane-anotacoes" role="tabpanel">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header">Nova anotação</div>
+                    <div class="card-body">
+                        <form id="formCriarAnotacao" class="d-flex flex-column gap-3">
+                            <div>
+                                <label class="form-label small fw-semibold">Publicação e página</label>
+                                <select name="paginaId" id="selectPaginaAnotacao" class="form-select form-select-sm" required></select>
+                            </div>
+                            <div>
+                                <label class="form-label small fw-semibold">Anotação de estudo</label>
+                                <textarea name="trecho" class="form-control form-control-sm" rows="4" placeholder="Registre observações teóricas ou referências para estudo..." required></textarea>
+                                <div class="form-text">Evite registrar dados pessoais ou identificadores de pessoas atendidas.</div>
+                            </div>
+                            <button type="submit" class="btn btn-sm btn-primary">Salvar anotação</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-8" id="areaMinhasAnotacoes">
+                <div class="obs-card p-4 text-center text-muted small">Carregando...</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tab-pane fade" id="pane-historico" role="tabpanel">
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Termo pesquisado</th>
+                            <th>Finalidade declarada</th>
+                            <th>Retenção</th>
+                            <th>Situação</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyHistorico">
+                        <tr><td colspan="5" class="text-center text-muted py-4 small">Carregando...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/Services/estudoService.js" asp-append-version="true"></script>
+    <script src="~/js/pages/estudo.js" asp-append-version="true"></script>
+}
