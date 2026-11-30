@@ -35,13 +35,7 @@ public class Startup
 
         // Atrás do proxy/ingress, o IP real vem em X-Forwarded-For (rate limit e log por cliente, não pelo proxy).
         // ForwardLimit = 1: usa só o IP acrescentado pelo proxy imediatamente à frente da API.
-        services.Configure<ForwardedHeadersOptions>(options =>
-        {
-            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
-            options.ForwardLimit = 1;
-            options.KnownIPNetworks.Clear();
-            options.KnownProxies.Clear();
-        });
+        services.Configure<ForwardedHeadersOptions>(options => Configuracao.ProxiesConfiaveis.Configurar(options, _configuration));
 
         // LogErroActionFilter: parâmetros da action para o log de erros + tratamento da exceção (ErroApi).
         // RenovarTokenFilter: sessão deslizante (token renovado em toda resposta autenticada).
