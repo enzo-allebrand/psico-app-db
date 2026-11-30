@@ -1,5 +1,6 @@
-using Observatorio.Application.Interfaces;
-using Observatorio.Domain.Dtos;
+using Observatorio.Domain.Interfaces.Application;
+using Observatorio.Domain.Interfaces.Repositories;
+using Observatorio.Domain.DTO;
 using Observatorio.Domain.Entities;
 using Observatorio.Domain.Exceptions;
 

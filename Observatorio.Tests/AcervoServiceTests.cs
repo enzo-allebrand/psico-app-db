@@ -1,23 +1,23 @@
-using Moq;
-using Observatorio.Application.Interfaces;
 using Observatorio.Application.Services;
-using Observatorio.Domain.Dtos;
+using Observatorio.Domain.DTO;
 using Observatorio.Domain.Entities;
 using Observatorio.Domain.Exceptions;
+using Observatorio.Domain.Interfaces.Application;
+using Observatorio.Domain.Interfaces.Repositories;
 
 namespace Observatorio.Tests;
 
 public class AcervoServiceTests
 {
-    private readonly Mock<IAcervoRepository> _acervoRepositoryMock;
-    private readonly Mock<IPdfTextExtractor> _pdfExtractorMock;
+    private readonly IAcervoRepository _acervoRepository;
+    private readonly IPdfTextExtractor _pdfExtractor;
     private readonly AcervoService _service;
 
     public AcervoServiceTests()
     {
-        _acervoRepositoryMock = new Mock<IAcervoRepository>();
-        _pdfExtractorMock = new Mock<IPdfTextExtractor>();
-        _service = new AcervoService(_acervoRepositoryMock.Object, _pdfExtractorMock.Object);
+        _acervoRepository = Substitute.For<IAcervoRepository>();
+        _pdfExtractor = Substitute.For<IPdfTextExtractor>();
+        _service = new AcervoService(_acervoRepository, _pdfExtractor);
     }
 
     [Fact]
@@ -30,9 +30,9 @@ public class AcervoServiceTests
     [Fact]
     public async Task CriarPublicacaoAsync_DeveRetornarAviso_QuandoAnexoNaoEhPdf()
     {
-        _acervoRepositoryMock
-            .Setup(r => r.CriarPublicacaoAsync(It.IsAny<Publicacao>(), It.IsAny<IEnumerable<int>>()))
-            .ReturnsAsync(10);
+        _acervoRepository
+            .CriarPublicacaoAsync(Arg.Any<Publicacao>(), Arg.Any<IEnumerable<int>>())
+            .Returns(10);
 
         var res = await _service.CriarPublicacaoAsync(
             "Guia CAPS",
@@ -49,9 +49,8 @@ public class AcervoServiceTests
 
         Assert.Equal(10, res.PublicacaoId);
         Assert.True(res.PossuiAviso);
-        _acervoRepositoryMock.Verify(
-            r => r.RegistrarNovaVersaoProcedureAsync(It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<byte[]>(), It.IsAny<DateTime>()),
-            Times.Never);
+        _ = _acervoRepository.DidNotReceive()
+            .RegistrarNovaVersaoProcedureAsync(Arg.Any<int>(), Arg.Any<DateTime>(), Arg.Any<byte[]?>(), Arg.Any<DateTime>());
     }
 
     [Fact]
@@ -64,18 +63,14 @@ public class AcervoServiceTests
             new() { NumeroArquivo = 2, NumeroImpresso = 2, Texto = "Texto pág 2" }
         };
 
-        _acervoRepositoryMock
-            .Setup(r => r.CriarPublicacaoAsync(It.IsAny<Publicacao>(), It.IsAny<IEnumerable<int>>()))
-            .ReturnsAsync(15);
-        _acervoRepositoryMock
-            .Setup(r => r.RegistrarNovaVersaoProcedureAsync(15, It.IsAny<DateTime>(), pdfBytes, It.IsAny<DateTime>()))
-            .ReturnsAsync(99);
-        _pdfExtractorMock
-            .Setup(e => e.ExtrairPaginas(pdfBytes))
-            .Returns(paginas);
-        _acervoRepositoryMock
-            .Setup(r => r.IndexarPaginasLoteAsync(99, paginas))
-            .ReturnsAsync(2);
+        _acervoRepository
+            .CriarPublicacaoAsync(Arg.Any<Publicacao>(), Arg.Any<IEnumerable<int>>())
+            .Returns(15);
+        _acervoRepository
+            .RegistrarNovaVersaoProcedureAsync(15, Arg.Any<DateTime>(), pdfBytes, Arg.Any<DateTime>())
+            .Returns(99);
+        _pdfExtractor.ExtrairPaginas(pdfBytes).Returns(paginas);
+        _acervoRepository.IndexarPaginasLoteAsync(99, paginas).Returns(2);
 
         var res = await _service.CriarPublicacaoAsync(
             "Referência CRAS",
@@ -93,15 +88,15 @@ public class AcervoServiceTests
         Assert.Equal(15, res.PublicacaoId);
         Assert.False(res.PossuiAviso);
         Assert.Contains("2 página(s)", res.Mensagem);
-        _pdfExtractorMock.Verify(e => e.ExtrairPaginas(pdfBytes), Times.Once);
-        _acervoRepositoryMock.Verify(r => r.IndexarPaginasLoteAsync(99, paginas), Times.Once);
+        _pdfExtractor.Received(1).ExtrairPaginas(pdfBytes);
+        _ = _acervoRepository.Received(1).IndexarPaginasLoteAsync(99, paginas);
     }
 
     [Fact]
     public async Task CriarVinculoEdicaoAsync_DeveLancarExcecao_QuandoPublicacoesForemIguais()
     {
         await Assert.ThrowsAsync<RegraNegocioException>(() => _service.CriarVinculoEdicaoAsync(3, 3));
-        _acervoRepositoryMock.Verify(r => r.CriarVinculoEdicaoAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<bool>()), Times.Never);
+        _ = _acervoRepository.DidNotReceive().CriarVinculoEdicaoAsync(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<bool>());
     }
 
     [Fact]
@@ -120,11 +115,11 @@ public class AcervoServiceTests
         var pdfBytes = new byte[300];
         var paginas = new List<PaginaExtraidaDto> { new() { NumeroArquivo = 1, Texto = "Conteúdo" } };
 
-        _acervoRepositoryMock
-            .Setup(r => r.RegistrarNovaVersaoProcedureAsync(2, It.IsAny<DateTime>(), pdfBytes, It.IsAny<DateTime>()))
-            .ReturnsAsync(12);
-        _pdfExtractorMock.Setup(e => e.ExtrairPaginas(pdfBytes)).Returns(paginas);
-        _acervoRepositoryMock.Setup(r => r.IndexarPaginasLoteAsync(12, paginas)).ReturnsAsync(1);
+        _acervoRepository
+            .RegistrarNovaVersaoProcedureAsync(2, Arg.Any<DateTime>(), pdfBytes, Arg.Any<DateTime>())
+            .Returns(12);
+        _pdfExtractor.ExtrairPaginas(pdfBytes).Returns(paginas);
+        _acervoRepository.IndexarPaginasLoteAsync(12, paginas).Returns(1);
 
         var res = await _service.RegistrarNovaVersaoAsync(2, DateTime.Today, DateTime.Today, pdfBytes, "edicao2.pdf", true);
 
@@ -145,9 +140,9 @@ public class AcervoServiceTests
     [Fact]
     public async Task ObterPdfValidoParaEntregaAsync_DeveRetornarNull_QuandoApenasPlaceholder()
     {
-        _acervoRepositoryMock
-            .Setup(r => r.ObterArquivoVersaoAsync(1))
-            .ReturnsAsync(new ArquivoDownloadDto { VersaoId = 1, Arquivo = [0x25, 0x50, 0x44, 0x46] });
+        _acervoRepository
+            .ObterArquivoVersaoAsync(1)
+            .Returns(new ArquivoDownloadDto { VersaoId = 1, Arquivo = [0x25, 0x50, 0x44, 0x46] });
 
         var doc = await _service.ObterPdfValidoParaEntregaAsync(1);
 
@@ -158,9 +153,9 @@ public class AcervoServiceTests
     public async Task ObterPdfValidoParaEntregaAsync_DeveRetornarArquivo_QuandoPdfReal()
     {
         var bytes = new byte[1024];
-        _acervoRepositoryMock
-            .Setup(r => r.ObterArquivoVersaoAsync(1))
-            .ReturnsAsync(new ArquivoDownloadDto { VersaoId = 1, PublicacaoTitulo = "CRAS", NumeroVersao = 2, Arquivo = bytes });
+        _acervoRepository
+            .ObterArquivoVersaoAsync(1)
+            .Returns(new ArquivoDownloadDto { VersaoId = 1, PublicacaoTitulo = "CRAS", NumeroVersao = 2, Arquivo = bytes });
 
         var doc = await _service.ObterPdfValidoParaEntregaAsync(1);
 

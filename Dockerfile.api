@@ -1,0 +1,36 @@
+# Observatorio.Api: endpoints, JWT e acesso ao PostgreSQL (Dapper).
+# Stage 1: Build & Publish (.NET 10 SDK)
+FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS build
+WORKDIR /src
+
+COPY Observatorio.Common/Observatorio.Common.csproj Observatorio.Common/
+COPY Observatorio.Domain/Observatorio.Domain.csproj Observatorio.Domain/
+COPY Observatorio.Application/Observatorio.Application.csproj Observatorio.Application/
+COPY Observatorio.Persistence/Observatorio.Persistence.csproj Observatorio.Persistence/
+COPY Observatorio.Infrastructure/Observatorio.Infrastructure.csproj Observatorio.Infrastructure/
+COPY Observatorio.Api/Observatorio.Api.csproj Observatorio.Api/
+RUN dotnet restore Observatorio.Api/Observatorio.Api.csproj
+
+COPY Observatorio.Common/ Observatorio.Common/
+COPY Observatorio.Domain/ Observatorio.Domain/
+COPY Observatorio.Application/ Observatorio.Application/
+COPY Observatorio.Persistence/ Observatorio.Persistence/
+COPY Observatorio.Infrastructure/ Observatorio.Infrastructure/
+COPY Observatorio.Api/ Observatorio.Api/
+RUN dotnet publish Observatorio.Api/Observatorio.Api.csproj -c Release -o /app/publish --no-restore
+
+# Stage 2: Runtime enxuto (Alpine)
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS runtime
+WORKDIR /app
+
+RUN apk add --no-cache icu-libs tzdata
+ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false \
+    TZ=America/Sao_Paulo \
+    ASPNETCORE_URLS=http://+:8080
+
+COPY --from=build /app/publish ./
+
+USER app
+EXPOSE 8080
+
+ENTRYPOINT ["dotnet", "Observatorio.Api.dll"]

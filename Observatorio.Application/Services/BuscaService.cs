@@ -1,5 +1,7 @@
-using Observatorio.Application.Interfaces;
-using Observatorio.Domain.Dtos;
+using Observatorio.Domain.DTO.Auth;
+using Observatorio.Domain.Interfaces.Application;
+using Observatorio.Domain.Interfaces.Repositories;
+using Observatorio.Domain.DTO;
 using Observatorio.Domain.Exceptions;
 
 namespace Observatorio.Application.Services;
@@ -13,7 +15,7 @@ public class BuscaService : IBuscaService
         _buscaRepository = buscaRepository;
     }
 
-    public async Task<BuscaRespostaDto> PesquisarAsync(int usuarioId, string termo, string finalidade, int prazoGuardaDias, bool incluirNaoVigentes)
+    public async Task<BuscaRespostaDto> PesquisarAsync(AuthData auth, string termo, string finalidade, int prazoGuardaDias, bool incluirNaoVigentes)
     {
         if (string.IsNullOrWhiteSpace(termo))
         {
@@ -30,7 +32,7 @@ public class BuscaService : IBuscaService
             throw new RegraNegocioException("O prazo de retenção da consulta deve estar entre 1 e 365 dias.");
         }
 
-        var (resultados, tempoMs) = await _buscaRepository.BuscarPaginasFtsAsync(usuarioId, termo.Trim(), finalidade.Trim(), prazoGuardaDias, incluirNaoVigentes);
+        var (resultados, tempoMs) = await _buscaRepository.BuscarPaginasFtsAsync(auth.IdUsuario, termo.Trim(), finalidade.Trim(), prazoGuardaDias, incluirNaoVigentes);
 
         return new BuscaRespostaDto
         {

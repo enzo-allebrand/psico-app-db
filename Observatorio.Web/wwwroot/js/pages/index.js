@@ -1,6 +1,12 @@
 (async function () {
+    obterUsuarioLogado().then(function (usuario) {
+        if (!usuario) return;
+        document.getElementById('saudacaoNome').textContent = String(usuario.nome || '').split(' ')[0];
+        document.getElementById('saudacaoMunicipio').textContent = usuario.municipio || '';
+    });
+
     try {
-        const data = await indexService.obterDashboard();
+        const data = extrairDadosRetorno(await Acervo_ObterDashboard());
         const r = data.resumo;
 
         document.getElementById('kpiPublicacoes').textContent = r.totalPublicacoes;
@@ -40,6 +46,6 @@
                 </td>
             </tr>`).join('');
     } catch (err) {
-        mostrarAlerta('erro', err.message);
+        mostrarErroApi(err);
     }
 })();

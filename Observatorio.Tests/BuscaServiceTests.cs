@@ -1,20 +1,23 @@
-using Moq;
-using Observatorio.Application.Interfaces;
 using Observatorio.Application.Services;
-using Observatorio.Domain.Dtos;
+using Observatorio.Domain.DTO;
+using Observatorio.Domain.DTO.Auth;
+using Observatorio.Domain.Enums;
 using Observatorio.Domain.Exceptions;
+using Observatorio.Domain.Interfaces.Repositories;
 
 namespace Observatorio.Tests;
 
 public class BuscaServiceTests
 {
-    private readonly Mock<IBuscaRepository> _buscaRepositoryMock;
+    private static readonly AuthData Profissional = new(1, TipoUsuario.Profissional);
+
+    private readonly IBuscaRepository _buscaRepository;
     private readonly BuscaService _service;
 
     public BuscaServiceTests()
     {
-        _buscaRepositoryMock = new Mock<IBuscaRepository>();
-        _service = new BuscaService(_buscaRepositoryMock.Object);
+        _buscaRepository = Substitute.For<IBuscaRepository>();
+        _service = new BuscaService(_buscaRepository);
     }
 
     [Theory]
@@ -25,11 +28,10 @@ public class BuscaServiceTests
     public async Task PesquisarAsync_DeveLancarExcecao_QuandoParametrosForaDasRegras(string termo, string finalidade, int prazo)
     {
         await Assert.ThrowsAsync<RegraNegocioException>(() =>
-            _service.PesquisarAsync(1, termo, finalidade, prazo, false));
+            _service.PesquisarAsync(Profissional, termo, finalidade, prazo, false));
 
-        _buscaRepositoryMock.Verify(
-            r => r.BuscarPaginasFtsAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<bool>()),
-            Times.Never);
+        _ = _buscaRepository.DidNotReceiveWithAnyArgs()
+            .BuscarPaginasFtsAsync(default, default!, default!, default, default);
     }
 
     [Fact]
@@ -40,14 +42,26 @@ public class BuscaServiceTests
             new ResultadoBuscaDto { PaginaId = 2, Titulo = "CRAS/SUAS", NumeroArquivo = 152, NumeroImpresso = 148 }
         ];
 
-        _buscaRepositoryMock
-            .Setup(r => r.BuscarPaginasFtsAsync(1, "sigilo", "Relatório CRAS", 30, false))
-            .ReturnsAsync((encontrados, 14L));
+        _buscaRepository
+            .BuscarPaginasFtsAsync(1, "sigilo", "Relatório CRAS", 30, false)
+            .Returns((encontrados, 14L));
 
-        var resposta = await _service.PesquisarAsync(1, "  sigilo ", " Relatório CRAS ", 30, false);
+        var resposta = await _service.PesquisarAsync(Profissional, "  sigilo ", " Relatório CRAS ", 30, false);
 
         Assert.Equal("sigilo", resposta.Termo);
         Assert.Equal(14L, resposta.TempoMs);
         Assert.Single(resposta.Resultados);
+    }
+
+    [Fact]
+    public async Task PesquisarAsync_DeveUsarUsuarioDoAuthData()
+    {
+        _buscaRepository
+            .BuscarPaginasFtsAsync(Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<int>(), Arg.Any<bool>())
+            .Returns(((IReadOnlyList<ResultadoBuscaDto>)[], 0L));
+
+        await _service.PesquisarAsync(new AuthData(77, TipoUsuario.Estudante), "sigilo", "Estudo", 10, true);
+
+        _ = _buscaRepository.Received(1).BuscarPaginasFtsAsync(77, "sigilo", "Estudo", 10, true);
     }
 }

@@ -1,7 +1,7 @@
 (function () {
     async function carregarMetricas() {
         try {
-            const data = await gestaoService.obterMetricas();
+            const data = extrairDadosRetorno(await Gestao_ObterMetricas());
             document.getElementById('kpiConsultasAtivas').textContent = data.consultasAtivas;
             document.getElementById('kpiConsultasExpiradas').textContent = data.consultasExpiradas;
             document.getElementById('kpiGrupos').textContent = data.metricas.length;
@@ -30,18 +30,18 @@
                     </tr>`;
             }).join('');
         } catch (err) {
-            mostrarAlerta('erro', err.message);
+            mostrarErroApi(err);
         }
     }
 
     document.getElementById('btnExpurgar').addEventListener('click', async function () {
         this.disabled = true;
         try {
-            const res = await gestaoService.expurgar();
-            mostrarAlerta('sucesso', res.mensagem);
+            const res = await Gestao_Expurgar();
+            mostrarAlerta('sucesso', mensagemRetorno(res));
             carregarMetricas();
         } catch (err) {
-            mostrarAlerta('erro', err.message);
+            mostrarErroApi(err);
         }
     });
 

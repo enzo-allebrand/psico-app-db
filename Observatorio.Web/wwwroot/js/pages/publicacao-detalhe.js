@@ -3,16 +3,17 @@
     if (!root) return;
 
     const pubId = parseInt(root.dataset.pubId, 10);
-    const podeEditar = root.dataset.podeEditar === 'true';
+    // Curador: edição de categorias, envio de PDF e remoção de versões (a API valida a permissão).
+    let podeEditar = false;
     let versaoAtualId = null;
 
     async function carregarDetalhe(versaoId) {
         try {
-            const data = await publicacaoDetalheService.obterDetalhe(pubId, versaoId);
+            const data = extrairDadosRetorno(await Acervo_ObterDetalhe(pubId, versaoId));
             versaoAtualId = data.versaoVisualizadaId;
             renderizar(data);
         } catch (err) {
-            mostrarAlerta('erro', err.message);
+            mostrarErroApi(err);
         }
     }
 
@@ -26,8 +27,8 @@
 
         const botoesTopo = [];
         if (versaoAtual && versaoAtual.temPdfReal) {
-            botoesTopo.push(`<a href="/versoes/${versaoAtual.id}/visualizar" target="_blank" rel="noopener" class="btn btn-primary btn-sm"><i class="bi bi-file-earmark-pdf me-1"></i>Ler PDF (v${versaoAtual.numeroVersao})</a>`);
-            botoesTopo.push(`<a href="/versoes/${versaoAtual.id}/download" class="btn btn-outline-secondary btn-sm"><i class="bi bi-download me-1"></i>Baixar PDF</a>`);
+            botoesTopo.push(`<a href="#" data-pdf-acao="visualizar" data-versao-id="${versaoAtual.id}" class="btn btn-primary btn-sm"><i class="bi bi-file-earmark-pdf me-1"></i>Ler PDF (v${versaoAtual.numeroVersao})</a>`);
+            botoesTopo.push(`<a href="#" data-pdf-acao="download" data-versao-id="${versaoAtual.id}" data-nome-arquivo="${escapeHtml(nomeArquivoPdf(pub.titulo, versaoAtual.numeroVersao))}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-download me-1"></i>Baixar PDF</a>`);
         }
         botoesTopo.push(`<a href="${escapeHtml(pub.endereco)}" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm">Página oficial <i class="bi bi-box-arrow-up-right ms-1"></i></a>`);
         document.getElementById('pubAcoesTopo').innerHTML = botoesTopo.join('');
@@ -84,8 +85,8 @@
                         </div>
                         <div class="d-flex flex-wrap gap-1 flex-shrink-0">
                             <button type="button" class="btn btn-sm btn-outline-secondary btn-ver-versao" data-versao-id="${v.id}" title="Ver páginas indexadas"><i class="bi bi-list-ul"></i></button>
-                            ${v.temPdfReal ? `<a href="/versoes/${v.id}/visualizar" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary" title="Abrir PDF"><i class="bi bi-file-earmark-pdf"></i></a>
-                                              <a href="/versoes/${v.id}/download" class="btn btn-sm btn-outline-secondary" title="Baixar PDF"><i class="bi bi-download"></i></a>` : ''}
+                            ${v.temPdfReal ? `<a href="#" data-pdf-acao="visualizar" data-versao-id="${v.id}" class="btn btn-sm btn-outline-primary" title="Abrir PDF"><i class="bi bi-file-earmark-pdf"></i></a>
+                                              <a href="#" data-pdf-acao="download" data-versao-id="${v.id}" data-nome-arquivo="${escapeHtml(nomeArquivoPdf(pub.titulo, v.numeroVersao))}" class="btn btn-sm btn-outline-secondary" title="Baixar PDF"><i class="bi bi-download"></i></a>` : ''}
                             ${podeEditar ? `<button type="button" class="btn btn-sm btn-outline-primary" title="Enviar PDF" data-bs-toggle="modal" data-bs-target="#modalAnexarPdf" data-versao-id="${v.id}" data-versao-num="${v.numeroVersao}"><i class="bi bi-upload"></i></button>
                                             <button type="button" class="btn btn-sm btn-outline-danger btn-excluir-versao" data-versao-id="${v.id}" title="Remover versão"><i class="bi bi-trash"></i></button>` : ''}
                         </div>
@@ -106,7 +107,7 @@
                     <td class="mono small fw-semibold">${pg.numeroImpresso ?? 's/n'}</td>
                     <td class="mono small">
                         ${versaoAtual && versaoAtual.temPdfReal
-                            ? `<a href="/versoes/${versaoAtual.id}/visualizar#page=${pg.numeroArquivo}" target="_blank" rel="noopener" class="text-decoration-none">${pg.numeroArquivo} <i class="bi bi-box-arrow-up-right" style="font-size:0.7rem"></i></a>`
+                            ? `<a href="#" data-pdf-acao="visualizar" data-versao-id="${versaoAtual.id}" data-pagina="${pg.numeroArquivo}" class="text-decoration-none">${pg.numeroArquivo} <i class="bi bi-box-arrow-up-right" style="font-size:0.7rem"></i></a>`
                             : `<span class="text-muted">${pg.numeroArquivo}</span>`}
                     </td>
                     <td class="small">${escapeHtml(pg.texto)}</td>
@@ -132,11 +133,11 @@
         const btnExc = e.target.closest('.btn-excluir-versao');
         if (btnExc) {
             try {
-                const res = await publicacaoDetalheService.excluirVersao(pubId, btnExc.dataset.versaoId);
-                mostrarAlerta('aviso', res.mensagem);
+                const res = await Acervo_ExcluirVersao(pubId, btnExc.dataset.versaoId);
+                mostrarAlerta('aviso', mensagemRetorno(res));
                 carregarDetalhe();
             } catch (err) {
-                mostrarAlerta('erro', err.message);
+                mostrarErroApi(err);
             }
         }
     });
@@ -146,11 +147,11 @@
             e.preventDefault();
             const ids = Array.from(e.target.querySelectorAll('input[name="categoriaIds"]:checked')).map(i => parseInt(i.value, 10));
             try {
-                const res = await publicacaoDetalheService.atualizarCategorias(pubId, ids);
-                mostrarAlerta('sucesso', res.mensagem);
+                const res = await Acervo_AtualizarCategorias(pubId, ids);
+                mostrarAlerta('sucesso', mensagemRetorno(res));
                 carregarDetalhe(versaoAtualId);
             } catch (err) {
-                mostrarAlerta('erro', err.message);
+                mostrarErroApi(err);
             }
         }
     });
@@ -161,17 +162,17 @@
             e.preventDefault();
             if (!versaoAtualId) return;
             try {
-                const res = await publicacaoDetalheService.adicionarPagina(pubId, {
+                const res = await Acervo_AdicionarPagina(pubId, {
                     versaoId: versaoAtualId,
                     numeroArquivo: parseInt(formNovaPagina.numeroArquivo.value, 10),
                     numeroImpresso: formNovaPagina.numeroImpresso.value ? parseInt(formNovaPagina.numeroImpresso.value, 10) : null,
                     texto: formNovaPagina.texto.value
                 });
                 formNovaPagina.reset();
-                mostrarAlerta('sucesso', res.mensagem);
+                mostrarAlerta('sucesso', mensagemRetorno(res));
                 carregarDetalhe(versaoAtualId);
             } catch (err) {
-                mostrarAlerta('erro', err.message);
+                mostrarErroApi(err);
             }
         });
     }
@@ -183,13 +184,13 @@
             try {
                 const fd = new FormData(formNovaVersao);
                 if (!document.getElementById('chkExtrairNovaVersao').checked) fd.set('extrairPaginas', 'false');
-                const res = await publicacaoDetalheService.registrarNovaVersao(pubId, fd);
+                const res = await Acervo_RegistrarNovaVersao(pubId, fd);
                 bootstrap.Modal.getInstance(document.getElementById('modalNovaVersao'))?.hide();
                 formNovaVersao.reset();
-                mostrarAlerta('sucesso', res.mensagem);
-                carregarDetalhe(res.versaoId);
+                mostrarAlerta('sucesso', mensagemRetorno(res));
+                carregarDetalhe(extrairDadosRetorno(res).versaoId);
             } catch (err) {
-                mostrarAlerta('erro', err.message);
+                mostrarErroApi(err);
             }
         });
     }
@@ -212,18 +213,21 @@
             try {
                 const fd = new FormData(formAnexarPdf);
                 if (!document.getElementById('chkExtrairExistente').checked) fd.set('extrairPaginas', 'false');
-                const res = await publicacaoDetalheService.anexarPdf(pubId, vId, fd);
+                const res = await Acervo_AnexarPdf(pubId, vId, fd);
                 bootstrap.Modal.getInstance(modalAnexar)?.hide();
                 formAnexarPdf.reset();
-                mostrarAlerta('sucesso', res.mensagem);
+                mostrarAlerta('sucesso', mensagemRetorno(res));
                 carregarDetalhe(parseInt(vId, 10));
             } catch (err) {
-                mostrarAlerta('erro', err.message);
+                mostrarErroApi(err);
             }
         });
     }
 
     const params = new URLSearchParams(window.location.search);
     const versaoQuery = params.get('versaoId');
-    carregarDetalhe(versaoQuery ? parseInt(versaoQuery, 10) : null);
+    obterUsuarioLogado().then(function (usuario) {
+        podeEditar = !!(usuario && usuario.isCurador);
+        carregarDetalhe(versaoQuery ? parseInt(versaoQuery, 10) : null);
+    });
 })();

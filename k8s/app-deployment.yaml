@@ -19,18 +19,24 @@ spec:
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
-          envFrom:
-            - configMapRef:
-                name: observatorio-config
-            - secretRef:
-                name: observatorio-secret
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              valueFrom:
+                configMapKeyRef:
+                  name: observatorio-config
+                  key: ASPNETCORE_ENVIRONMENT
+            - name: ApiBaseUrl
+              valueFrom:
+                configMapKeyRef:
+                  name: observatorio-config
+                  key: ApiBaseUrl
           resources:
             requests:
-              cpu: "100m"
-              memory: "128Mi"
+              cpu: "50m"
+              memory: "64Mi"
             limits:
-              cpu: "500m"
-              memory: "512Mi"
+              cpu: "250m"
+              memory: "256Mi"
           readinessProbe:
             httpGet:
               path: /health

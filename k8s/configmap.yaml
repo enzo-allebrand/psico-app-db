@@ -5,3 +5,7 @@ metadata:
   namespace: psico-observatorio
 data:
   ASPNETCORE_ENVIRONMENT: "Production"
+  # URL publica da API, usada pelo navegador (Observatorio.Web -> window.APP_CONFIG.apiBase).
+  ApiBaseUrl: "https://api.observatorio.exemplo/"
+  # Origem publica do Observatorio.Web liberada no CORS da API.
+  Cors__AllowedOrigins__0: "https://observatorio.exemplo"

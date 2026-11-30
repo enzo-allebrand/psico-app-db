@@ -9,7 +9,7 @@
         mostrarAlerta(null, null, 'alertaCadastro');
 
         try {
-            await cadastroService.cadastrar({
+            await Auth_Cadastrar({
                 nome: form.nome.value,
                 email: form.email.value,
                 senha: form.senha.value,
@@ -20,7 +20,7 @@
 
             window.location.href = '/Login?criado=1';
         } catch (err) {
-            mostrarAlerta('erro', err.message, 'alertaCadastro');
+            mostrarErroApi(err, 'alertaCadastro');
         } finally {
             btn.disabled = false;
         }

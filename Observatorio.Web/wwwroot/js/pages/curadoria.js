@@ -3,11 +3,11 @@
 
     async function carregarPainel() {
         try {
-            const data = await curadoriaService.obterPainel(filtroOrigem);
+            const data = extrairDadosRetorno(await Curadoria_ObterPainel(filtroOrigem));
             renderizarClassificacoes(data.classificacoes);
             renderizarEixosEForm(data.eixos, data.publicacoes);
         } catch (err) {
-            mostrarAlerta('erro', err.message);
+            mostrarErroApi(err);
         }
     }
 
@@ -64,11 +64,11 @@
         const btnHom = e.target.closest('.btn-homologar');
         if (btnHom) {
             try {
-                const res = await curadoriaService.homologar(btnHom.dataset.id);
-                mostrarAlerta('sucesso', res.mensagem);
+                const res = await Curadoria_Homologar(btnHom.dataset.id);
+                mostrarAlerta('sucesso', mensagemRetorno(res));
                 carregarPainel();
             } catch (err) {
-                mostrarAlerta('erro', err.message);
+                mostrarErroApi(err);
             }
             return;
         }
@@ -76,11 +76,11 @@
         const btnExc = e.target.closest('.btn-excluir-cls');
         if (btnExc) {
             try {
-                const res = await curadoriaService.excluirClassificacao(btnExc.dataset.id);
-                mostrarAlerta('sucesso', res.mensagem);
+                const res = await Curadoria_ExcluirClassificacao(btnExc.dataset.id);
+                mostrarAlerta('sucesso', mensagemRetorno(res));
                 carregarPainel();
             } catch (err) {
-                mostrarAlerta('erro', err.message);
+                mostrarErroApi(err);
             }
         }
     });
@@ -88,27 +88,27 @@
     document.getElementById('formNovaClassificacao').addEventListener('submit', async function (e) {
         e.preventDefault();
         try {
-            const res = await curadoriaService.criarClassificacao({
+            const res = await Curadoria_CriarClassificacao({
                 publicacaoId: parseInt(this.publicacaoId.value, 10),
                 eixoId: parseInt(this.eixoId.value, 10),
                 origem: this.origem.value
             });
-            mostrarAlerta('sucesso', res.mensagem);
+            mostrarAlerta('sucesso', mensagemRetorno(res));
             carregarPainel();
         } catch (err) {
-            mostrarAlerta('erro', err.message);
+            mostrarErroApi(err);
         }
     });
 
     document.getElementById('formNovoEixo').addEventListener('submit', async function (e) {
         e.preventDefault();
         try {
-            const res = await curadoriaService.criarEixo(this.nome.value);
+            const res = await Curadoria_CriarEixo(this.nome.value);
             this.reset();
-            mostrarAlerta('sucesso', res.mensagem);
+            mostrarAlerta('sucesso', mensagemRetorno(res));
             carregarPainel();
         } catch (err) {
-            mostrarAlerta('erro', err.message);
+            mostrarErroApi(err);
         }
     });
 

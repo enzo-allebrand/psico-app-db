@@ -5,7 +5,7 @@
 
     async function carregarListas() {
         try {
-            minhasListas = await buscaService.listarMinhasListas();
+            minhasListas = extrairDadosRetorno(await Estudo_ListarListas()) || [];
         } catch {
             minhasListas = [];
         }
@@ -17,16 +17,16 @@
         mostrarAlerta(null, null);
 
         try {
-            const resp = await buscaService.pesquisar({
+            const resp = extrairDadosRetorno(await Busca_Pesquisar({
                 termo: document.getElementById('buscaTermo').value,
                 finalidade: document.getElementById('buscaFinalidade').value,
                 prazoGuardaDias: parseInt(document.getElementById('buscaPrazo').value, 10),
                 incluirNaoVigentes: document.getElementById('buscaIncluirNaoVigentes').checked
-            });
+            }));
 
             renderizarResultados(resp);
         } catch (err) {
-            mostrarAlerta('erro', err.message);
+            mostrarErroApi(err);
         } finally {
             btn.disabled = false;
         }
@@ -57,7 +57,7 @@
         const cards = resp.resultados.map(item => {
             const collapseId = `acoes_pg_${item.paginaId}`;
             const pdfBtn = item.temPdfReal
-                ? `<a href="/versoes/${item.versaoId}/visualizar#page=${item.numeroArquivo}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">
+                ? `<a href="#" data-pdf-acao="visualizar" data-versao-id="${item.versaoId}" data-pagina="${item.numeroArquivo}" class="btn btn-sm btn-outline-primary">
                        <i class="bi bi-file-earmark-pdf me-1"></i>Abrir PDF (p. ${item.numeroArquivo})
                    </a>`
                 : '';
@@ -97,7 +97,7 @@
                         </div>
                     </div>
 
-                    <blockquote class="fts-snippet my-3">${item.trechoDestacado}</blockquote>
+                    <blockquote class="fts-snippet my-3">${htmlTrechoDestacado(item.trechoDestacado)}</blockquote>
 
                     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
                         <a href="/PublicacaoDetalhe/${item.publicacaoId}?versaoId=${item.versaoId}" class="small text-decoration-none">
@@ -130,20 +130,20 @@
             e.preventDefault();
             const f = e.target;
             try {
-                const res = await buscaService.salvarNaLista(parseInt(f.listaId.value, 10), parseInt(f.dataset.pubId, 10), parseInt(f.dataset.pgId, 10));
-                mostrarAlerta('sucesso', res.mensagem);
+                const res = await Estudo_AdicionarItemLista(parseInt(f.listaId.value, 10), parseInt(f.dataset.pubId, 10), parseInt(f.dataset.pgId, 10));
+                mostrarAlerta('sucesso', mensagemRetorno(res));
             } catch (err) {
-                mostrarAlerta('erro', err.message);
+                mostrarErroApi(err);
             }
         } else if (e.target.classList.contains('form-salvar-anotacao')) {
             e.preventDefault();
             const f = e.target;
             try {
-                const res = await buscaService.salvarAnotacao(parseInt(f.dataset.pgId, 10), f.trecho.value);
+                const res = await Estudo_CriarAnotacao(parseInt(f.dataset.pgId, 10), f.trecho.value);
                 f.reset();
-                mostrarAlerta('sucesso', res.mensagem);
+                mostrarAlerta('sucesso', mensagemRetorno(res));
             } catch (err) {
-                mostrarAlerta('erro', err.message);
+                mostrarErroApi(err);
             }
         }
     });

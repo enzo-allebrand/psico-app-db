@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: observatorio-api
+  namespace: psico-observatorio
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: observatorio-api
+  template:
+    metadata:
+      labels:
+        app: observatorio-api
+    spec:
+      containers:
+        - name: observatorio-api
+          image: observatorio-api:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              valueFrom:
+                configMapKeyRef:
+                  name: observatorio-config
+                  key: ASPNETCORE_ENVIRONMENT
+            - name: Cors__AllowedOrigins__0
+              valueFrom:
+                configMapKeyRef:
+                  name: observatorio-config
+                  key: Cors__AllowedOrigins__0
+            - name: ConnectionStrings__DbConnection
+              valueFrom:
+                secretKeyRef:
+                  name: observatorio-secret
+                  key: ConnectionStrings__DbConnection
+            - name: Jwt__Secret
+              valueFrom:
+                secretKeyRef:
+                  name: observatorio-api-secret
+                  key: Jwt__Secret
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          # /health da API confere a conexao com o banco.
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20

@@ -385,3 +385,8 @@ body.sidebar-resizing .app-sidebar-resizer {
     border-radius: 0.75rem;
     padding: 2rem;
 }
+
+/* Telas autenticadas: conteúdo oculto até o controleAcesso.js confirmar o acesso (classe removida após a verificação). */
+html.acesso-pendente body {
+    visibility: hidden;
+}

@@ -1,72 +1,17 @@
-@inject ICurrentUserAccessor CurrentUser
 @{
     var currentPage = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
     string Active(string page) => string.Equals(currentPage, page, StringComparison.OrdinalIgnoreCase) ? "active" : "";
-    var isAuthPage = string.Equals(currentPage, "/Login", StringComparison.OrdinalIgnoreCase)
-                  || string.Equals(currentPage, "/Cadastro", StringComparison.OrdinalIgnoreCase);
-
-    string NomePerfil(string perfil) => perfil switch
-    {
-        "curador" => "Curadoria",
-        "gestor" => "Gestão",
-        "estudante" => "Estudante",
-        "profissional" => "Psicologia",
-        _ => perfil
-    };
-
-    string Iniciais(string nome)
-    {
-        var partes = nome.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (partes.Length == 0) return "U";
-        if (partes.Length == 1) return partes[0][..1].ToUpperInvariant();
-        return $"{char.ToUpperInvariant(partes[0][0])}{char.ToUpperInvariant(partes[^1][0])}";
-    }
 }
 <!DOCTYPE html>
-<html lang="pt-BR" data-bs-theme="light">
+<html lang="pt-BR" data-bs-theme="light" class="acesso-pendente">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] · Observatório CREPOP</title>
-    <script>
-        (function () {
-            try {
-                var savedTheme = localStorage.getItem('observatorio-theme');
-                if (savedTheme === 'light' || savedTheme === 'dark') {
-                    document.documentElement.setAttribute('data-bs-theme', savedTheme);
-                } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-                    document.documentElement.setAttribute('data-bs-theme', 'dark');
-                }
-                if (localStorage.getItem('observatorio-sidebar-collapsed') === '1') {
-                    document.documentElement.classList.add('sidebar-collapsed');
-                }
-                var savedW = parseInt(localStorage.getItem('observatorio-sidebar-width'), 10);
-                if (savedW >= 180 && savedW <= 440) {
-                    document.documentElement.style.setProperty('--sidebar-width', savedW + 'px');
-                }
-            } catch (e) { }
-        })();
-    </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <script src="~/js/core/tema-inicial.js" asp-append-version="true"></script>
+    <partial name="_Css" />
 </head>
-<body>
-@if (isAuthPage || !CurrentUser.IsAuthenticated)
-{
-    <div class="position-fixed top-0 end-0 p-3 z-3">
-        <button type="button" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2 bg-body" data-theme-toggle>
-            <i class="bi bi-moon-stars-fill"></i>
-            <span class="theme-label">Modo Escuro</span>
-        </button>
-    </div>
-    @RenderBody()
-}
-else
-{
+<body data-layout="app">
     <header class="navbar border-bottom d-lg-none sticky-top px-3" style="background-color: var(--obs-surface);">
         <a class="navbar-brand fw-semibold d-flex align-items-center gap-2 fs-6" asp-page="/Index">
             <span class="brand-mark"><i class="bi bi-book-half"></i></span>
@@ -139,30 +84,25 @@ else
                     </li>
                 </ul>
 
-                @if (CurrentUser.IsCurador || CurrentUser.IsGestor)
-                {
-                    <div class="sidebar-section-label">Administração</div>
-                    <ul class="nav flex-column gap-1 w-100">
-                        @if (CurrentUser.IsCurador)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link @Active("/Curadoria")" asp-page="/Curadoria" title="Curadoria Editorial">
-                                    <i class="bi bi-check2-square"></i><span class="nav-text">Curadoria Editorial</span>
-                                </a>
-                            </li>
-                        }
-                        <li class="nav-item">
-                            <a class="nav-link @Active("/Gestao")" asp-page="/Gestao" title="Indicadores e LGPD">
-                                <i class="bi bi-bar-chart-line"></i><span class="nav-text">Indicadores e LGPD</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link @Active("/Auditoria")" asp-page="/Auditoria" title="Auditoria">
-                                <i class="bi bi-clock-history"></i><span class="nav-text">Auditoria</span>
-                            </a>
-                        </li>
-                    </ul>
-                }
+                @* Administração: oculta até o layout.js confirmar o perfil (gestor ou curador; Curadoria só curador). *@
+                <div class="sidebar-section-label d-none" data-perfil-requerido="gestor,curador">Administração</div>
+                <ul class="nav flex-column gap-1 w-100 d-none" data-perfil-requerido="gestor,curador">
+                    <li class="nav-item d-none" data-perfil-requerido="curador">
+                        <a class="nav-link @Active("/Curadoria")" asp-page="/Curadoria" title="Curadoria Editorial">
+                            <i class="bi bi-check2-square"></i><span class="nav-text">Curadoria Editorial</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @Active("/Gestao")" asp-page="/Gestao" title="Indicadores e LGPD">
+                            <i class="bi bi-bar-chart-line"></i><span class="nav-text">Indicadores e LGPD</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @Active("/Auditoria")" asp-page="/Auditoria" title="Auditoria">
+                            <i class="bi bi-clock-history"></i><span class="nav-text">Auditoria</span>
+                        </a>
+                    </li>
+                </ul>
 
                 <div class="mt-auto pt-3 border-top d-flex flex-column gap-2 px-1">
                     <button type="button" class="btn btn-sm btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-2" data-theme-toggle>
@@ -171,10 +111,10 @@ else
                     </button>
 
                     <div class="sidebar-user-details d-flex align-items-center gap-2 p-2 rounded" style="background-color: var(--obs-surface-subtle);">
-                        <span class="user-avatar">@Iniciais(CurrentUser.Nome)</span>
+                        <span class="user-avatar" id="layoutUsuarioIniciais"></span>
                         <div class="min-w-0 flex-grow-1 lh-sm">
-                            <div class="fw-semibold text-truncate" style="font-size:0.83rem" title="@CurrentUser.Nome">@CurrentUser.Nome</div>
-                            <div class="text-muted text-truncate" style="font-size:0.74rem">@NomePerfil(CurrentUser.Perfil) · @CurrentUser.Municipio</div>
+                            <div class="fw-semibold text-truncate" style="font-size:0.83rem" id="layoutUsuarioNome"></div>
+                            <div class="text-muted text-truncate" style="font-size:0.74rem" id="layoutUsuarioPerfil"></div>
                         </div>
                     </div>
 
@@ -195,13 +135,8 @@ else
             </main>
         </div>
     </div>
-}
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="~/js/functions.js" asp-append-version="true"></script>
-<script src="~/js/requester.js" asp-append-version="true"></script>
-<script src="~/js/Services/authService.js" asp-append-version="true"></script>
-<script src="~/js/site.js" asp-append-version="true"></script>
-@await RenderSectionAsync("Scripts", required: false)
+    <partial name="_JavaScripts" model="true" />
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
