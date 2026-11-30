@@ -1,5 +1,7 @@
-using Observatorio.Application.Interfaces;
-using Observatorio.Domain.Dtos;
+using Observatorio.Domain.DTO.Auth;
+using Observatorio.Domain.Interfaces.Application;
+using Observatorio.Domain.Interfaces.Repositories;
+using Observatorio.Domain.DTO;
 using Observatorio.Domain.Exceptions;
 
 namespace Observatorio.Application.Services;
@@ -29,17 +31,17 @@ public class CuradoriaService : ICuradoriaService
         };
     }
 
-    public Task HomologarClassificacaoAsync(int classificacaoId, int curadorId)
+    public Task HomologarClassificacaoAsync(int classificacaoId, AuthData auth)
     {
-        if (classificacaoId <= 0 || curadorId <= 0)
+        if (classificacaoId <= 0 || auth.IdUsuario <= 0)
         {
             throw new RegraNegocioException("Identificação inválida para homologação.");
         }
 
-        return _curadoriaRepository.HomologarClassificacaoAsync(classificacaoId, curadorId);
+        return _curadoriaRepository.HomologarClassificacaoAsync(classificacaoId, auth.IdUsuario);
     }
 
-    public Task CriarClassificacaoAsync(int publicacaoId, int eixoId, string origem, int usuarioCuradorId)
+    public Task CriarClassificacaoAsync(int publicacaoId, int eixoId, string origem, AuthData auth)
     {
         if (publicacaoId <= 0 || eixoId <= 0)
         {
@@ -52,7 +54,7 @@ public class CuradoriaService : ICuradoriaService
                 ? "Curador"
                 : throw new RegraNegocioException("Origem de classificação inválida. Utilize 'Curador' ou 'IA'.");
 
-        int? curadorId = origemNormalizada == "Curador" ? usuarioCuradorId : null;
+        int? curadorId = origemNormalizada == "Curador" ? auth.IdUsuario : null;
         return _curadoriaRepository.CriarClassificacaoAsync(publicacaoId, eixoId, origemNormalizada, curadorId);
     }
 

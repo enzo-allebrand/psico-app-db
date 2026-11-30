@@ -1,6 +1,6 @@
 (function () {
-    const root = document.getElementById('acervoRoot');
-    const podeEditar = root && root.dataset.podeEditar === 'true';
+    // Curador: preenche os modais de cadastro (a API valida a permissão em cada operação).
+    let podeEditar = false;
 
     async function carregarCatalogo() {
         const params = new URLSearchParams();
@@ -13,11 +13,11 @@
         if (semCat) params.set('apenasSemCategoria', 'true');
 
         try {
-            const data = await acervoService.listarPublicacoes(params.toString());
+            const data = extrairDadosRetorno(await Acervo_ListarPublicacoes(params.toString()));
             preencherFiltrosEModais(data);
             renderizarTabela(data.publicacoes);
         } catch (err) {
-            mostrarAlerta('erro', err.message);
+            mostrarErroApi(err);
         }
     }
 
@@ -110,10 +110,10 @@
                 if (!document.getElementById('chkExtrairNovo').checked) {
                     fd.set('extrairPaginas', 'false');
                 }
-                const res = await acervoService.criarPublicacao(fd);
+                const res = extrairDadosRetorno(await Acervo_CriarPublicacao(fd));
                 window.location.href = `/PublicacaoDetalhe/${res.publicacaoId}`;
             } catch (err) {
-                mostrarAlerta('erro', err.message);
+                mostrarErroApi(err);
             }
         });
     }
@@ -123,16 +123,16 @@
         formNovaFonte.addEventListener('submit', async function (e) {
             e.preventDefault();
             try {
-                const res = await acervoService.criarFonte({
+                const res = await Acervo_CriarFonte({
                     nome: formNovaFonte.nome.value,
                     tipo: formNovaFonte.tipo.value,
                     endereco: formNovaFonte.endereco.value
                 });
                 formNovaFonte.reset();
-                mostrarAlerta('sucesso', res.mensagem);
+                mostrarAlerta('sucesso', mensagemRetorno(res));
                 carregarCatalogo();
             } catch (err) {
-                mostrarAlerta('erro', err.message);
+                mostrarErroApi(err);
             }
         });
     }
@@ -142,15 +142,15 @@
         formNovaCategoria.addEventListener('submit', async function (e) {
             e.preventDefault();
             try {
-                const res = await acervoService.criarCategoria({
+                const res = await Acervo_CriarCategoria({
                     nome: formNovaCategoria.nome.value,
                     descricao: formNovaCategoria.descricao.value
                 });
                 formNovaCategoria.reset();
-                mostrarAlerta('sucesso', res.mensagem);
+                mostrarAlerta('sucesso', mensagemRetorno(res));
                 carregarCatalogo();
             } catch (err) {
-                mostrarAlerta('erro', err.message);
+                mostrarErroApi(err);
             }
         });
     }
@@ -160,17 +160,20 @@
         formNovoVinculo.addEventListener('submit', async function (e) {
             e.preventDefault();
             try {
-                const res = await acervoService.criarVinculo({
+                const res = await Acervo_CriarVinculo({
                     publicacaoAntigaId: parseInt(formNovoVinculo.publicacaoAntigaId.value, 10),
                     publicacaoRecenteId: parseInt(formNovoVinculo.publicacaoRecenteId.value, 10)
                 });
-                mostrarAlerta('sucesso', res.mensagem);
+                mostrarAlerta('sucesso', mensagemRetorno(res));
                 carregarCatalogo();
             } catch (err) {
-                mostrarAlerta('erro', err.message);
+                mostrarErroApi(err);
             }
         });
     }
 
-    carregarCatalogo();
+    obterUsuarioLogado().then(function (usuario) {
+        podeEditar = !!(usuario && usuario.isCurador);
+        carregarCatalogo();
+    });
 })();

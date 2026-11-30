@@ -1,16 +1,15 @@
 @page
-@inject ICurrentUserAccessor CurrentUser
 @{
     ViewData["Title"] = "Início";
 }
 
 <div class="page-header d-flex flex-wrap align-items-end justify-content-between gap-2">
     <div>
-        <h1 class="page-title">Olá, @CurrentUser.Nome.Split(' ')[0]</h1>
+        <h1 class="page-title">Olá, <span id="saudacaoNome"></span></h1>
         <p class="page-subtitle">Portal de consulta às Referências Técnicas do CREPOP e legislação correlata.</p>
     </div>
     <span class="obs-tag">
-        <i class="bi bi-geo-alt"></i>@CurrentUser.Municipio
+        <i class="bi bi-geo-alt"></i><span id="saudacaoMunicipio"></span>
     </span>
 </div>
 
@@ -116,22 +115,18 @@
                     </div>
                     <i class="bi bi-chevron-right text-muted small"></i>
                 </a>
-                @if (CurrentUser.IsCurador)
-                {
-                    <a asp-page="/Curadoria" class="list-group-item list-group-item-action bg-transparent d-flex align-items-center justify-content-between py-3">
-                        <div>
-                            <div class="fw-semibold small">Fila de curadoria</div>
-                            <div class="text-muted" style="font-size:0.78rem" id="atalhoCuradoriaSub">Revisar classificações pendentes</div>
-                        </div>
-                        <i class="bi bi-chevron-right text-muted small"></i>
-                    </a>
-                }
+                <a asp-page="/Curadoria" class="list-group-item list-group-item-action bg-transparent d-flex align-items-center justify-content-between py-3 d-none" data-perfil-requerido="curador">
+                    <div>
+                        <div class="fw-semibold small">Fila de curadoria</div>
+                        <div class="text-muted" style="font-size:0.78rem" id="atalhoCuradoriaSub">Revisar classificações pendentes</div>
+                    </div>
+                    <i class="bi bi-chevron-right text-muted small"></i>
+                </a>
             </div>
         </div>
     </div>
 </div>
 
 @section Scripts {
-    <script src="~/js/Services/indexService.js" asp-append-version="true"></script>
     <script src="~/js/pages/index.js" asp-append-version="true"></script>
 }

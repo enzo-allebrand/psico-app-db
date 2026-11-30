@@ -3,7 +3,7 @@
 
     async function carregarLogs() {
         try {
-            const logs = await auditoriaService.listarLogs(filtroTabela);
+            const logs = extrairDadosRetorno(await Gestao_ListarAuditoria(filtroTabela));
             const tbody = document.getElementById('tbodyAuditoria');
             if (!logs || logs.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4 small">Nenhum evento registrado até o momento.</td></tr>';
@@ -38,7 +38,7 @@
                     </tr>`;
             }).join('');
         } catch (err) {
-            mostrarAlerta('erro', err.message);
+            mostrarErroApi(err);
         }
     }
 

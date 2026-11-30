@@ -1,7 +1,7 @@
 (function () {
     async function carregarResumo() {
         try {
-            const data = await estudoService.obterResumo();
+            const data = extrairDadosRetorno(await Estudo_ObterResumo());
             document.getElementById('cntListas').textContent = data.minhasListas.length;
             document.getElementById('cntAnotacoes').textContent = data.minhasAnotacoes.length;
             document.getElementById('cntHistorico').textContent = data.minhasConsultas.length;
@@ -10,7 +10,7 @@
             renderizarAnotacoes(data.minhasAnotacoes, data.paginasDisponiveis);
             renderizarHistorico(data.minhasConsultas);
         } catch (err) {
-            mostrarAlerta('erro', err.message);
+            mostrarErroApi(err);
         }
     }
 
@@ -95,24 +95,24 @@
     document.getElementById('formCriarLista').addEventListener('submit', async function (e) {
         e.preventDefault();
         try {
-            const res = await estudoService.criarLista(this.nomeLista.value);
+            const res = await Estudo_CriarLista(this.nomeLista.value);
             this.reset();
-            mostrarAlerta('sucesso', res.mensagem);
+            mostrarAlerta('sucesso', mensagemRetorno(res));
             carregarResumo();
         } catch (err) {
-            mostrarAlerta('erro', err.message);
+            mostrarErroApi(err);
         }
     });
 
     document.getElementById('formCriarAnotacao').addEventListener('submit', async function (e) {
         e.preventDefault();
         try {
-            const res = await estudoService.criarAnotacao(parseInt(this.paginaId.value, 10), this.trecho.value);
+            const res = await Estudo_CriarAnotacao(parseInt(this.paginaId.value, 10), this.trecho.value);
             this.trecho.value = '';
-            mostrarAlerta('sucesso', res.mensagem);
+            mostrarAlerta('sucesso', mensagemRetorno(res));
             carregarResumo();
         } catch (err) {
-            mostrarAlerta('erro', err.message);
+            mostrarErroApi(err);
         }
     });
 
@@ -120,11 +120,11 @@
         const btnExcLista = e.target.closest('.btn-exc-lista');
         if (btnExcLista) {
             try {
-                const res = await estudoService.excluirLista(btnExcLista.dataset.id);
-                mostrarAlerta('sucesso', res.mensagem);
+                const res = await Estudo_ExcluirLista(btnExcLista.dataset.id);
+                mostrarAlerta('sucesso', mensagemRetorno(res));
                 carregarResumo();
             } catch (err) {
-                mostrarAlerta('erro', err.message);
+                mostrarErroApi(err);
             }
             return;
         }
@@ -132,11 +132,11 @@
         const btnRemItem = e.target.closest('.btn-rem-item');
         if (btnRemItem) {
             try {
-                const res = await estudoService.removerItem(btnRemItem.dataset.id);
-                mostrarAlerta('sucesso', res.mensagem);
+                const res = await Estudo_RemoverItemLista(btnRemItem.dataset.id);
+                mostrarAlerta('sucesso', mensagemRetorno(res));
                 carregarResumo();
             } catch (err) {
-                mostrarAlerta('erro', err.message);
+                mostrarErroApi(err);
             }
             return;
         }
@@ -144,11 +144,11 @@
         const btnExcAnot = e.target.closest('.btn-exc-anot');
         if (btnExcAnot) {
             try {
-                const res = await estudoService.excluirAnotacao(btnExcAnot.dataset.id);
-                mostrarAlerta('sucesso', res.mensagem);
+                const res = await Estudo_ExcluirAnotacao(btnExcAnot.dataset.id);
+                mostrarAlerta('sucesso', mensagemRetorno(res));
                 carregarResumo();
             } catch (err) {
-                mostrarAlerta('erro', err.message);
+                mostrarErroApi(err);
             }
         }
     });

@@ -1,0 +1,31 @@
+@model bool
+@inject IConfiguration Configuration
+@{
+    // Model: true no _Layout (telas autenticadas, carrega o controleAcesso.js); false no _LayoutLogin.
+    var comControleAcesso = Model;
+}
+<script src="~/js/core/config.js" asp-append-version="true" data-api-base="@(Configuration["ApiBaseUrl"] ?? "/")"></script>
+
+@* Bibliotecas *@
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+@* Core *@
+<script src="~/js/core/cookies.js" asp-append-version="true"></script>
+<script src="~/js/core/functions.js" asp-append-version="true"></script>
+<script src="~/js/core/requester.js" asp-append-version="true"></script>
+<script src="~/js/core/layout.js" asp-append-version="true"></script>
+@if (comControleAcesso)
+{
+    <script src="~/js/core/controleAcesso.js" asp-append-version="true"></script>
+}
+
+@* Services *@
+<script src="~/js/services/authService.js" asp-append-version="true"></script>
+<script src="~/js/services/acessoService.js" asp-append-version="true"></script>
+<script src="~/js/services/acervoService.js" asp-append-version="true"></script>
+<script src="~/js/services/buscaService.js" asp-append-version="true"></script>
+<script src="~/js/services/curadoriaService.js" asp-append-version="true"></script>
+<script src="~/js/services/estudoService.js" asp-append-version="true"></script>
+<script src="~/js/services/gestaoService.js" asp-append-version="true"></script>
+<script src="~/js/services/leisService.js" asp-append-version="true"></script>
+<script src="~/js/services/versoesService.js" asp-append-version="true"></script>

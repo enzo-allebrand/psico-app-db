@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-bs-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · Observatório CREPOP</title>
+    <script src="~/js/core/tema-inicial.js" asp-append-version="true"></script>
+    <partial name="_Css" />
+</head>
+<body data-layout="login">
+    <div class="position-fixed top-0 end-0 p-3 z-3">
+        <button type="button" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2 bg-body" data-theme-toggle>
+            <i class="bi bi-moon-stars-fill"></i>
+            <span class="theme-label">Modo Escuro</span>
+        </button>
+    </div>
+    @RenderBody()
+
+    <partial name="_JavaScripts" model="false" />
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

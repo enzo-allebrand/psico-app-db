@@ -1,11 +1,10 @@
 @page "{id:int}"
-@inject ICurrentUserAccessor CurrentUser
 @{
     ViewData["Title"] = "Detalhes da Publicação";
     var pubId = RouteData.Values["id"]?.ToString() ?? "0";
 }
 
-<div id="pubDetalheRoot" data-pub-id="@pubId" data-pode-editar="@CurrentUser.IsCurador.ToString().ToLowerInvariant()">
+<div id="pubDetalheRoot" data-pub-id="@pubId">
     <div class="mb-2">
         <a asp-page="/Acervo" class="small text-muted text-decoration-none">
             <i class="bi bi-arrow-left me-1"></i>Voltar para Publicações
@@ -50,12 +49,9 @@
             <div class="card mb-3">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <span>Versões e arquivos PDF</span>
-                    @if (CurrentUser.IsCurador)
-                    {
-                        <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalNovaVersao">
-                            <i class="bi bi-plus-lg me-1"></i>Nova versão
-                        </button>
-                    }
+                    <button class="btn btn-sm btn-primary d-none" data-perfil-requerido="curador" data-bs-toggle="modal" data-bs-target="#modalNovaVersao">
+                        <i class="bi bi-plus-lg me-1"></i>Nova versão
+                    </button>
                 </div>
                 <div class="list-group list-group-flush" id="listaVersoes">
                     <div class="p-3 small text-muted">Carregando versões...</div>
@@ -70,36 +66,31 @@
                         Conteúdo indexado por página
                         <span class="text-muted fw-normal small ms-1" id="lblResumoPaginas"></span>
                     </span>
-                    @if (CurrentUser.IsCurador)
-                    {
-                        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#formNovaPaginaWrap">
-                            <i class="bi bi-plus-lg me-1"></i>Adicionar página
-                        </button>
-                    }
+                    <button class="btn btn-sm btn-outline-primary d-none" data-perfil-requerido="curador" data-bs-toggle="collapse" data-bs-target="#formNovaPaginaWrap">
+                        <i class="bi bi-plus-lg me-1"></i>Adicionar página
+                    </button>
                 </div>
                 <div class="card-body">
-                    @if (CurrentUser.IsCurador)
-                    {
-                        <div class="collapse mb-3" id="formNovaPaginaWrap">
-                            <form id="formNovaPagina" class="row g-2 p-3 rounded border" style="background-color: var(--obs-surface-subtle);">
-                                <div class="col-md-3">
-                                    <label class="form-label small fw-semibold">Pág. no PDF</label>
-                                    <input name="numeroArquivo" type="number" min="1" class="form-control form-control-sm" required />
-                                </div>
-                                <div class="col-md-3">
-                                    <label class="form-label small fw-semibold">Pág. impressa</label>
-                                    <input name="numeroImpresso" type="number" min="1" class="form-control form-control-sm" />
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label small fw-semibold">Texto extraído</label>
-                                    <input name="texto" class="form-control form-control-sm" required />
-                                </div>
-                                <div class="col-12 text-end">
-                                    <button type="submit" class="btn btn-sm btn-primary">Salvar página</button>
-                                </div>
-                            </form>
-                        </div>
-                    }
+                    @* Formulário de curadoria: aberto só pelo botão "Adicionar página" (visível apenas para curador). *@
+                    <div class="collapse mb-3" id="formNovaPaginaWrap">
+                        <form id="formNovaPagina" class="row g-2 p-3 rounded border" style="background-color: var(--obs-surface-subtle);">
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Pág. no PDF</label>
+                                <input name="numeroArquivo" type="number" min="1" class="form-control form-control-sm" required />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Pág. impressa</label>
+                                <input name="numeroImpresso" type="number" min="1" class="form-control form-control-sm" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Texto extraído</label>
+                                <input name="texto" class="form-control form-control-sm" required />
+                            </div>
+                            <div class="col-12 text-end">
+                                <button type="submit" class="btn btn-sm btn-primary">Salvar página</button>
+                            </div>
+                        </form>
+                    </div>
                     <div id="areaTabelaPaginas" class="small text-muted py-3 text-center">Carregando páginas...</div>
                 </div>
             </div>
@@ -107,91 +98,88 @@
     </div>
 </div>
 
-@if (CurrentUser.IsCurador)
-{
-    <div class="modal fade" id="modalNovaVersao" tabindex="-1">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <form id="formNovaVersao" enctype="multipart/form-data">
-                    <div class="modal-header">
-                        <h5 class="modal-title fs-6 fw-bold">Publicar nova versão do documento</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+@* Modais de curadoria: abertos só pelos botões visíveis apenas para curador. *@
+<div class="modal fade" id="modalNovaVersao" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="formNovaVersao" enctype="multipart/form-data">
+                <div class="modal-header">
+                    <h5 class="modal-title fs-6 fw-bold">Publicar nova versão do documento</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body row g-3">
+                    <div class="col-12 small text-muted">
+                        A versão vigente atual será preservada automaticamente como versão arquivada para manter a integridade das citações anteriores.
                     </div>
-                    <div class="modal-body row g-3">
-                        <div class="col-12 small text-muted">
-                            A versão vigente atual será preservada automaticamente como versão arquivada para manter a integridade das citações anteriores.
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Data da publicação</label>
-                            <input name="dataPublicacao" type="date" class="form-control" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Data de conferência</label>
-                            <input name="dataConferencia" type="date" class="form-control" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label small fw-semibold">Arquivo PDF (até 100 MB)</label>
-                            <input name="arquivoPdf" type="file" accept=".pdf,application/pdf" class="form-control" />
-                        </div>
-                        <div class="col-12">
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="extrairPaginas" value="true" id="chkExtrairNovaVersao" checked />
-                                <label class="form-check-label small text-muted" for="chkExtrairNovaVersao">
-                                    Extrair e indexar automaticamente o texto de todas as páginas do PDF para busca
-                                </label>
-                            </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Data da publicação</label>
+                        <input name="dataPublicacao" type="date" class="form-control" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Data de conferência</label>
+                        <input name="dataConferencia" type="date" class="form-control" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Arquivo PDF (até 100 MB)</label>
+                        <input name="arquivoPdf" type="file" accept=".pdf,application/pdf" class="form-control" />
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="extrairPaginas" value="true" id="chkExtrairNovaVersao" checked />
+                            <label class="form-check-label small text-muted" for="chkExtrairNovaVersao">
+                                Extrair e indexar automaticamente o texto de todas as páginas do PDF para busca
+                            </label>
                         </div>
                     </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-sm btn-primary">Publicar versão</button>
-                    </div>
-                </form>
-            </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-sm btn-primary">Publicar versão</button>
+                </div>
+            </form>
         </div>
     </div>
+</div>
 
-    <div class="modal fade" id="modalAnexarPdf" tabindex="-1">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <form id="formAnexarPdf" enctype="multipart/form-data">
-                    <input type="hidden" name="versaoId" id="inputAnexarVersaoId" value="" />
-                    <div class="modal-header">
-                        <h5 class="modal-title fs-6 fw-bold">Enviar PDF para <span id="lblAnexarVersaoNum"></span></h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+<div class="modal fade" id="modalAnexarPdf" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="formAnexarPdf" enctype="multipart/form-data">
+                <input type="hidden" name="versaoId" id="inputAnexarVersaoId" value="" />
+                <div class="modal-header">
+                    <h5 class="modal-title fs-6 fw-bold">Enviar PDF para <span id="lblAnexarVersaoNum"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body row g-3">
+                    <div class="col-12 small text-muted">
+                        O arquivo PDF ficará armazenado no acervo para leitura direta no navegador, download e pesquisa textual por página.
                     </div>
-                    <div class="modal-body row g-3">
-                        <div class="col-12 small text-muted">
-                            O arquivo PDF ficará armazenado no acervo para leitura direta no navegador, download e pesquisa textual por página.
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label small fw-semibold">Arquivo PDF (até 100 MB)</label>
-                            <input name="arquivoPdf" type="file" accept=".pdf,application/pdf" class="form-control" required />
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label small fw-semibold">Data de conferência com a fonte</label>
-                            <input name="dataConferencia" type="date" class="form-control" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
-                        </div>
-                        <div class="col-12">
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="extrairPaginas" value="true" id="chkExtrairExistente" checked />
-                                <label class="form-check-label small text-muted" for="chkExtrairExistente">
-                                    Extrair e indexar automaticamente todas as páginas do PDF para a busca
-                                </label>
-                            </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Arquivo PDF (até 100 MB)</label>
+                        <input name="arquivoPdf" type="file" accept=".pdf,application/pdf" class="form-control" required />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Data de conferência com a fonte</label>
+                        <input name="dataConferencia" type="date" class="form-control" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="extrairPaginas" value="true" id="chkExtrairExistente" checked />
+                            <label class="form-check-label small text-muted" for="chkExtrairExistente">
+                                Extrair e indexar automaticamente todas as páginas do PDF para a busca
+                            </label>
                         </div>
                     </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-sm btn-primary">Enviar e salvar PDF</button>
-                    </div>
-                </form>
-            </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-sm btn-primary">Enviar e salvar PDF</button>
+                </div>
+            </form>
         </div>
     </div>
-}
+</div>
 
 @section Scripts {
-    <script src="~/js/Services/publicacaoDetalheService.js" asp-append-version="true"></script>
     <script src="~/js/pages/publicacao-detalhe.js" asp-append-version="true"></script>
 }

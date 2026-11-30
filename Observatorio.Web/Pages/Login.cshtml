@@ -1,11 +1,7 @@
 @page
 @{
     ViewData["Title"] = "Entrar";
-    if (User.Identity?.IsAuthenticated == true)
-    {
-        Response.Redirect("/");
-        return;
-    }
+    Layout = "_LayoutLogin";
 }
 
 <div class="auth-split">
@@ -68,6 +64,5 @@
 </div>
 
 @section Scripts {
-    <script src="~/js/Services/loginService.js" asp-append-version="true"></script>
     <script src="~/js/pages/login.js" asp-append-version="true"></script>
 }

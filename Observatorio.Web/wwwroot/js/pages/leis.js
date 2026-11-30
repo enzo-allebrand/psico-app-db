@@ -1,18 +1,18 @@
 (function () {
-    const root = document.getElementById('leisRoot');
-    const podeEditar = root && root.dataset.podeEditar === 'true';
+    // Curador: preenche o modal de catalogação (a API valida a permissão).
+    let podeEditar = false;
     let leiSelecionadaId = null;
 
     async function carregarPainel() {
         try {
-            const data = await leisService.obterPainel(leiSelecionadaId);
+            const data = extrairDadosRetorno(await Leis_ObterPainel(leiSelecionadaId));
             renderizarLeis(data.leis);
             renderizarCitacoes(data.citacoes);
             if (podeEditar) {
                 preencherModal(data.fontes, data.publicacoes);
             }
         } catch (err) {
-            mostrarAlerta('erro', err.message);
+            mostrarErroApi(err);
         }
     }
 
@@ -102,7 +102,7 @@
         formNovaLei.addEventListener('submit', async function (e) {
             e.preventDefault();
             try {
-                const res = await leisService.criarLei({
+                const res = await Leis_CriarLei({
                     numero: formNovaLei.numero.value,
                     dataLei: formNovaLei.dataLei.value,
                     ementa: formNovaLei.ementa.value,
@@ -113,13 +113,16 @@
                 });
                 bootstrap.Modal.getInstance(document.getElementById('modalNovaLei'))?.hide();
                 formNovaLei.reset();
-                mostrarAlerta('sucesso', res.mensagem);
+                mostrarAlerta('sucesso', mensagemRetorno(res));
                 carregarPainel();
             } catch (err) {
-                mostrarAlerta('erro', err.message);
+                mostrarErroApi(err);
             }
         });
     }
 
-    carregarPainel();
+    obterUsuarioLogado().then(function (usuario) {
+        podeEditar = !!(usuario && usuario.isCurador);
+        carregarPainel();
+    });
 })();

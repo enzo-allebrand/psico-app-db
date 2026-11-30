@@ -22,11 +22,12 @@ services:
       timeout: 5s
       retries: 10
 
-  web:
+  # Endpoints, JWT e acesso ao banco. O navegador chama a API direto (http://localhost:8081).
+  api:
     build:
       context: .
-      dockerfile: Dockerfile
-    container_name: web-psico-observatorio
+      dockerfile: Dockerfile.api
+    container_name: api-psico-observatorio
     restart: unless-stopped
     depends_on:
       postgres:
@@ -34,6 +35,25 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ConnectionStrings__DbConnection: "Host=postgres;Port=5432;Database=observatorio_psico;Username=postgres;Password=postgres;"
+      # Chave de assinatura do JWT (>= 32 bytes aleatórios). Obrigatória: defina JWT_SECRET no ambiente ou num .env
+      # (fora do git). Ex.: JWT_SECRET=$(openssl rand -base64 48) docker compose up --build
+      Jwt__Secret: "${JWT_SECRET:?Defina JWT_SECRET (>= 32 bytes aleatorios). Veja DEPLOY.md}"
+      Cors__AllowedOrigins__0: "http://localhost:8080"
+    ports:
+      - "8081:8080"
+
+  # Páginas e JS.
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    container_name: web-psico-observatorio
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ApiBaseUrl: "http://localhost:8081/"
     ports:
       - "8080:8080"
 

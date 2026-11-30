@@ -1,28 +1,27 @@
-using Moq;
-using Observatorio.Application.Interfaces;
 using Observatorio.Application.Services;
-using Observatorio.Domain.Dtos;
+using Observatorio.Domain.DTO;
+using Observatorio.Domain.Interfaces.Repositories;
 
 namespace Observatorio.Tests;
 
 public class GestaoAuditoriaServiceTests
 {
-    private readonly Mock<IGestaoAuditoriaRepository> _gestaoRepoMock;
+    private readonly IGestaoAuditoriaRepository _gestaoRepository;
     private readonly GestaoAuditoriaService _service;
 
     public GestaoAuditoriaServiceTests()
     {
-        _gestaoRepoMock = new Mock<IGestaoAuditoriaRepository>();
-        _service = new GestaoAuditoriaService(_gestaoRepoMock.Object);
+        _gestaoRepository = Substitute.For<IGestaoAuditoriaRepository>();
+        _service = new GestaoAuditoriaService(_gestaoRepository);
     }
 
     [Fact]
     public async Task ObterResumoGestaoAsync_DeveConsolidarMetricasEContadores()
     {
-        _gestaoRepoMock.Setup(r => r.ListarMetricasGestoraViewAsync())
-            .ReturnsAsync([new MetricaGestoraDto { Municipio = "Tres de Maio", TermoAgregado = "[termo oculto - sigilo]", TotalConsultas = 1, UsuariosDistintos = 1 }]);
-        _gestaoRepoMock.Setup(r => r.ContarConsultasAtivasAsync()).ReturnsAsync(2);
-        _gestaoRepoMock.Setup(r => r.ContarConsultasExpiradasAsync()).ReturnsAsync(1);
+        _gestaoRepository.ListarMetricasGestoraViewAsync()
+            .Returns([new MetricaGestoraDto { Municipio = "Tres de Maio", TermoAgregado = "[termo oculto - sigilo]", TotalConsultas = 1, UsuariosDistintos = 1 }]);
+        _gestaoRepository.ContarConsultasAtivasAsync().Returns(2);
+        _gestaoRepository.ContarConsultasExpiradasAsync().Returns(1);
 
         var resumo = await _service.ObterResumoGestaoAsync();
 
@@ -34,18 +33,18 @@ public class GestaoAuditoriaServiceTests
     [Fact]
     public async Task ExecutarExpurgoConsultasVencidasAsync_DeveExecutarProcedureERetornarQuantidadeRemovida()
     {
-        _gestaoRepoMock.Setup(r => r.ContarConsultasExpiradasAsync()).ReturnsAsync(3);
+        _gestaoRepository.ContarConsultasExpiradasAsync().Returns(3);
 
         var removidos = await _service.ExecutarExpurgoConsultasVencidasAsync();
 
         Assert.Equal(3, removidos);
-        _gestaoRepoMock.Verify(r => r.ExecutarExpurgoConsultasVencidasProcedureAsync(), Times.Once);
+        await _gestaoRepository.Received(1).ExecutarExpurgoConsultasVencidasProcedureAsync();
     }
 
     [Fact]
     public async Task VerificarSaudeBancoAsync_DeveRetornarStatusDoRepositorio()
     {
-        _gestaoRepoMock.Setup(r => r.TestarConexaoAsync()).ReturnsAsync(true);
+        _gestaoRepository.TestarConexaoAsync().Returns(true);
 
         var ok = await _service.VerificarSaudeBancoAsync();
 

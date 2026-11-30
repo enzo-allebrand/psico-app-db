@@ -1,5 +1,7 @@
-using Observatorio.Application.Interfaces;
-using Observatorio.Domain.Dtos;
+using Observatorio.Domain.DTO.Auth;
+using Observatorio.Domain.Interfaces.Application;
+using Observatorio.Domain.Interfaces.Repositories;
+using Observatorio.Domain.DTO;
 using Observatorio.Domain.Entities;
 using Observatorio.Domain.Exceptions;
 
@@ -16,12 +18,12 @@ public class EstudoService : IEstudoService
         _acervoRepository = acervoRepository;
     }
 
-    public async Task<EstudoResumoDto> ObterResumoUsuarioAsync(int usuarioId)
+    public async Task<EstudoResumoDto> ObterResumoUsuarioAsync(AuthData auth)
     {
-        var listas = await _estudoRepository.ListarMinhasListasAsync(usuarioId);
-        var itens = await _estudoRepository.ListarItensDasMinhasListasAsync(usuarioId);
-        var anotacoes = await _estudoRepository.ListarMinhasAnotacoesAsync(usuarioId);
-        var consultas = await _estudoRepository.ListarMinhasConsultasAsync(usuarioId);
+        var listas = await _estudoRepository.ListarMinhasListasAsync(auth.IdUsuario);
+        var itens = await _estudoRepository.ListarItensDasMinhasListasAsync(auth.IdUsuario);
+        var anotacoes = await _estudoRepository.ListarMinhasAnotacoesAsync(auth.IdUsuario);
+        var consultas = await _estudoRepository.ListarMinhasConsultasAsync(auth.IdUsuario);
         var paginas = await _acervoRepository.ListarPaginasParaSelecaoAsync(60);
 
         return new EstudoResumoDto
@@ -34,33 +36,33 @@ public class EstudoService : IEstudoService
         };
     }
 
-    public Task<IReadOnlyList<ListaLeitura>> ListarMinhasListasAsync(int usuarioId) => _estudoRepository.ListarMinhasListasAsync(usuarioId);
+    public Task<IReadOnlyList<ListaLeitura>> ListarMinhasListasAsync(AuthData auth) => _estudoRepository.ListarMinhasListasAsync(auth.IdUsuario);
 
-    public Task<int> CriarListaAsync(int usuarioId, string nomeLista)
+    public Task<int> CriarListaAsync(AuthData auth, string nomeLista)
     {
         if (string.IsNullOrWhiteSpace(nomeLista))
         {
             throw new RegraNegocioException("Informe o nome da lista de leitura.");
         }
 
-        return _estudoRepository.CriarListaLeituraAsync(usuarioId, nomeLista.Trim());
+        return _estudoRepository.CriarListaLeituraAsync(auth.IdUsuario, nomeLista.Trim());
     }
 
-    public Task ExcluirListaAsync(int usuarioId, int listaId) => _estudoRepository.ExcluirListaLeituraAsync(usuarioId, listaId);
+    public Task ExcluirListaAsync(AuthData auth, int listaId) => _estudoRepository.ExcluirListaLeituraAsync(auth.IdUsuario, listaId);
 
-    public Task AdicionarItemListaAsync(int usuarioId, int listaId, int publicacaoId, int? paginaId)
+    public Task AdicionarItemListaAsync(AuthData auth, int listaId, int publicacaoId, int? paginaId)
     {
         if (listaId <= 0 || publicacaoId <= 0)
         {
             throw new RegraNegocioException("Selecione uma lista e uma publicação válidas.");
         }
 
-        return _estudoRepository.AdicionarItemListaAsync(usuarioId, listaId, publicacaoId, paginaId);
+        return _estudoRepository.AdicionarItemListaAsync(auth.IdUsuario, listaId, publicacaoId, paginaId);
     }
 
-    public Task RemoverItemListaAsync(int usuarioId, int itemId) => _estudoRepository.RemoverItemListaAsync(usuarioId, itemId);
+    public Task RemoverItemListaAsync(AuthData auth, int itemId) => _estudoRepository.RemoverItemListaAsync(auth.IdUsuario, itemId);
 
-    public Task<int> CriarAnotacaoAsync(int usuarioId, int paginaId, string trecho)
+    public Task<int> CriarAnotacaoAsync(AuthData auth, int paginaId, string trecho)
     {
         if (paginaId <= 0)
         {
@@ -72,8 +74,8 @@ public class EstudoService : IEstudoService
             throw new RegraNegocioException("Escreva o conteúdo da anotação.");
         }
 
-        return _estudoRepository.CriarAnotacaoAsync(usuarioId, paginaId, trecho.Trim());
+        return _estudoRepository.CriarAnotacaoAsync(auth.IdUsuario, paginaId, trecho.Trim());
     }
 
-    public Task ExcluirAnotacaoAsync(int usuarioId, int anotacaoId) => _estudoRepository.ExcluirAnotacaoAsync(usuarioId, anotacaoId);
+    public Task ExcluirAnotacaoAsync(AuthData auth, int anotacaoId) => _estudoRepository.ExcluirAnotacaoAsync(auth.IdUsuario, anotacaoId);
 }

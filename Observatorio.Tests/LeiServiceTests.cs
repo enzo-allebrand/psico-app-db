@@ -1,22 +1,21 @@
-using Moq;
-using Observatorio.Application.Interfaces;
 using Observatorio.Application.Services;
 using Observatorio.Domain.Entities;
 using Observatorio.Domain.Exceptions;
+using Observatorio.Domain.Interfaces.Repositories;
 
 namespace Observatorio.Tests;
 
 public class LeiServiceTests
 {
-    private readonly Mock<ILeiRepository> _leiRepoMock;
-    private readonly Mock<IAcervoRepository> _acervoRepoMock;
+    private readonly ILeiRepository _leiRepository;
+    private readonly IAcervoRepository _acervoRepository;
     private readonly LeiService _service;
 
     public LeiServiceTests()
     {
-        _leiRepoMock = new Mock<ILeiRepository>();
-        _acervoRepoMock = new Mock<IAcervoRepository>();
-        _service = new LeiService(_leiRepoMock.Object, _acervoRepoMock.Object);
+        _leiRepository = Substitute.For<ILeiRepository>();
+        _acervoRepository = Substitute.For<IAcervoRepository>();
+        _service = new LeiService(_leiRepository, _acervoRepository);
     }
 
     [Fact]
@@ -39,7 +38,7 @@ public class LeiServiceTests
     [Fact]
     public async Task CriarLeiAsync_DeveDelegarParaRepositorio_QuandoDadosValidos()
     {
-        _leiRepoMock.Setup(r => r.CriarLeiAsync(It.IsAny<Lei>())).ReturnsAsync(7);
+        _leiRepository.CriarLeiAsync(Arg.Any<Lei>()).Returns(7);
 
         var id = await _service.CriarLeiAsync(
             " 8.069/1990 ",
@@ -51,10 +50,10 @@ public class LeiServiceTests
             null);
 
         Assert.Equal(7, id);
-        _leiRepoMock.Verify(r => r.CriarLeiAsync(It.Is<Lei>(l =>
+        await _leiRepository.Received(1).CriarLeiAsync(Arg.Is<Lei>(l =>
             l.Numero == "8.069/1990" &&
             l.Ementa == "Estatuto da Criança e do Adolescente" &&
-            l.SituacaoVigencia == "Em vigor")), Times.Once);
+            l.SituacaoVigencia == "Em vigor"));
     }
 
     [Fact]
