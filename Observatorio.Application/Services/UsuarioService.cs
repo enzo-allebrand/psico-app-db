@@ -1,19 +1,23 @@
+using Observatorio.Domain.DTO;
 using Observatorio.Common;
 using Observatorio.Domain.DTO.Auth;
 using Observatorio.Domain.Entities;
 using Observatorio.Domain.Exceptions;
 using Observatorio.Domain.Interfaces.Application;
 using Observatorio.Domain.Interfaces.Repositories;
+using Microsoft.Extensions.Logging;
 
 namespace Observatorio.Application.Services;
 
 public class UsuarioService : IUsuarioService
 {
     private readonly IUsuarioRepository _usuarioRepository;
+    private readonly ILogger<UsuarioService> _logger;
 
-    public UsuarioService(IUsuarioRepository usuarioRepository)
+    public UsuarioService(IUsuarioRepository usuarioRepository, ILogger<UsuarioService> logger)
     {
         _usuarioRepository = usuarioRepository;
+        _logger = logger;
     }
 
     public async Task<Usuario> RegistrarUsuarioAsync(string nome, string email, string senha, string confirmarSenha, string perfil, string municipio)
@@ -33,10 +37,11 @@ public class UsuarioService : IUsuarioService
             throw new RegraNegocioException("A confirmação de senha não confere.");
         }
 
+        // Autocadastro só como profissional ou estudante: curador, gestor e admin são atribuídos pelo administrador.
         var perfilNormalizado = (perfil ?? string.Empty).Trim().ToLowerInvariant();
-        if (!PerfisUsuario.Todos.Contains(perfilNormalizado))
+        if (!PerfisUsuario.Autocadastro.Contains(perfilNormalizado))
         {
-            throw new RegraNegocioException("Perfil de usuário inválido.");
+            throw new RegraNegocioException("Escolha Psicóloga(o) de serviço ou Estudante. Os demais perfis são atribuídos pela administração.");
         }
 
         var novoUsuario = new Usuario
@@ -60,6 +65,46 @@ public class UsuarioService : IUsuarioService
         return MapearUsuarioLogado(usuario);
     }
 
+    public async Task<IReadOnlyList<UsuarioAdminDto>> ListarAsync()
+        => (await _usuarioRepository.ListarTodosAsync())
+            .Select(u => new UsuarioAdminDto
+            {
+                Id = u.Id,
+                Nome = u.Nome,
+                Email = u.Email,
+                Municipio = u.Municipio,
+                Perfil = u.Perfil
+            })
+            .ToList();
+
+    public async Task AlterarPerfilAsync(AuthData auth, int usuarioId, string perfil)
+    {
+        var perfilNormalizado = (perfil ?? string.Empty).Trim().ToLowerInvariant();
+        if (!PerfisUsuario.Todos.Contains(perfilNormalizado))
+        {
+            throw new RegraNegocioException("Perfil de usuário inválido.");
+        }
+
+        // Evita o portal ficar sem administrador por engano: o próprio perfil não muda por aqui.
+        if (usuarioId == auth.IdUsuario)
+        {
+            throw new RegraNegocioException("Você não pode alterar o seu próprio perfil.");
+        }
+
+        var usuario = await _usuarioRepository.ObterPorIdAsync(usuarioId)
+                      ?? throw new RegraNegocioException("Usuário não encontrado.");
+
+        if (string.Equals(usuario.Perfil, perfilNormalizado, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        await _usuarioRepository.AtualizarPerfilAsync(usuarioId, perfilNormalizado);
+
+        _logger.LogInformation("Administrador {AdminId} alterou o perfil do usuário {UsuarioId} de {PerfilAnterior} para {PerfilNovo}.",
+            auth.IdUsuario, usuarioId, usuario.Perfil, perfilNormalizado);
+    }
+
     internal static UsuarioLogadoDTO MapearUsuarioLogado(Usuario usuario)
         => new()
         {
@@ -69,6 +114,7 @@ public class UsuarioService : IUsuarioService
             Perfil = usuario.Perfil,
             Municipio = usuario.Municipio,
             IsCurador = string.Equals(usuario.Perfil, PerfisUsuario.Curador, StringComparison.OrdinalIgnoreCase),
-            IsGestor = string.Equals(usuario.Perfil, PerfisUsuario.Gestor, StringComparison.OrdinalIgnoreCase)
+            IsGestor = string.Equals(usuario.Perfil, PerfisUsuario.Gestor, StringComparison.OrdinalIgnoreCase),
+            IsAdmin = string.Equals(usuario.Perfil, PerfisUsuario.Admin, StringComparison.OrdinalIgnoreCase)
         };
 }

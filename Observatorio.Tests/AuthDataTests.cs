@@ -66,7 +66,8 @@ public class AuthDataTests
         }
 
         Assert.Equal(TipoUsuario.Curador, PerfisUsuario.ParaTipo(" CURADOR "));
-        Assert.Throws<ArgumentOutOfRangeException>(() => PerfisUsuario.ParaTipo("admin"));
+        Assert.Equal(TipoUsuario.Administrador, PerfisUsuario.ParaTipo("admin"));
+        Assert.Throws<ArgumentOutOfRangeException>(() => PerfisUsuario.ParaTipo("superusuario"));
         Assert.Throws<ArgumentOutOfRangeException>(() => PerfisUsuario.ParaTipo(null));
     }
 }

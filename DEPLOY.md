@@ -18,7 +18,15 @@ A aplicação passou a ter **dois serviços**: `Observatorio.Api` (endpoints, JW
 | — | CORS: a API só aceita chamadas da origem do Web (`Cors__AllowedOrigins__0`) |
 | — | O Web precisa saber a URL pública da API (`ApiBaseUrl`) |
 
-O banco **não muda** (nenhuma tabela/coluna nova, nenhum script a rodar).
+### Perfil "admin" e banco sem carga (dez/2026)
+- **Script a rodar uma vez em cada banco já existente, antes do deploy:** `db/07-perfil-admin.sql` (idempotente;
+  acrescenta o perfil `admin` ao `CHECK`/enum de `usuario.perfil`). Confira antes com `\d usuario` no `psql`.
+- Primeiro administrador: `UPDATE usuario SET perfil = 'admin' WHERE email = '<seu-email>';` e entrar de novo.
+- O autocadastro aceita só `profissional`/`estudante`; curador, gestor e admin são atribuídos na tela Usuários.
+- Bancos novos sobem **zerados**: a carga `02-carga-observatorio.sql` saiu do compose. Em bancos que já receberam a
+  carga, as contas de exemplo (senha `123456`, inclusive curador e gestor) continuam lá: remova-as ou troque o perfil
+  delas para `estudante` (faça backup antes; há tabelas que referenciam `usuario`).
+- A API confere o perfil no banco a cada requisição: trocar o perfil de alguém encerra a sessão dessa pessoa.
 
 ## 2. Variáveis de ambiente
 
@@ -84,7 +92,8 @@ Jwt__Secret=<saida de: openssl rand -base64 48>
 
 ### Rollback
 As imagens antigas continuam no GHCR (`psico-app-db:<sha>`). Para voltar: restaure o compose anterior (um serviço com a
-imagem antiga) e rode `docker compose up -d`. Como o banco não mudou, não há script de volta.
+imagem antiga) e rode `docker compose up -d`. O `db/07-perfil-admin.sql` não precisa ser desfeito (só aceita um
+valor a mais); antes de voltar, troque quem estiver como `admin` para outro perfil.
 
 ## 4. Docker Compose local (repositório)
 ```bash

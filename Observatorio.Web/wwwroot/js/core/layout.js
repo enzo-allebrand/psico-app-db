@@ -98,7 +98,7 @@
 
 // ==================== USUÁRIO, MENU POR PERFIL E LOGOUT ====================
 // Só no layout autenticado (<body data-layout="app">). O menu e os blocos com data-perfil-requerido
-// ("curador" ou "gestor,curador") começam ocultos e aparecem conforme o perfil; a API valida as regras.
+// ("curador", "gestor,curador" ou "admin") começam ocultos e aparecem conforme o perfil; a API valida as regras.
 (function () {
     if (document.body.dataset.layout !== 'app') return;
 
@@ -108,6 +108,7 @@
             case 'gestor': return 'Gestão';
             case 'estudante': return 'Estudante';
             case 'profissional': return 'Psicologia';
+            case 'admin': return 'Administração';
             default: return perfil || '';
         }
     }

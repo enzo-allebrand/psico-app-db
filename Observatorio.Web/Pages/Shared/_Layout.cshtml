@@ -81,21 +81,26 @@
                 </ul>
 
                 @* Administração: oculta até o layout.js confirmar o perfil (gestor ou curador; Curadoria só curador). *@
-                <div class="sidebar-section-label d-none" data-perfil-requerido="gestor,curador">Administração</div>
-                <ul class="nav flex-column gap-1 w-100 d-none" data-perfil-requerido="gestor,curador">
+                <div class="sidebar-section-label d-none" data-perfil-requerido="gestor,curador,admin">Administração</div>
+                <ul class="nav flex-column gap-1 w-100 d-none" data-perfil-requerido="gestor,curador,admin">
                     <li class="nav-item d-none" data-perfil-requerido="curador">
                         <a class="nav-link @Active("/Curadoria")" asp-page="/Curadoria" title="Curadoria">
                             <i class="bi bi-check2-square"></i><span class="nav-text">Curadoria</span>
                         </a>
                     </li>
-                    <li class="nav-item">
+                    <li class="nav-item d-none" data-perfil-requerido="gestor,curador">
                         <a class="nav-link @Active("/Gestao")" asp-page="/Gestao" title="Indicadores">
                             <i class="bi bi-bar-chart-line"></i><span class="nav-text">Indicadores</span>
                         </a>
                     </li>
-                    <li class="nav-item">
+                    <li class="nav-item d-none" data-perfil-requerido="gestor,curador">
                         <a class="nav-link @Active("/Auditoria")" asp-page="/Auditoria" title="Auditoria">
                             <i class="bi bi-clock-history"></i><span class="nav-text">Auditoria</span>
+                        </a>
+                    </li>
+                    <li class="nav-item d-none" data-perfil-requerido="admin">
+                        <a class="nav-link @Active("/Usuarios")" asp-page="/Usuarios" title="Usuários">
+                            <i class="bi bi-people"></i><span class="nav-text">Usuários</span>
                         </a>
                     </li>
                 </ul>

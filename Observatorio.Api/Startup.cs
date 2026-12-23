@@ -9,7 +9,10 @@ using Microsoft.IdentityModel.Tokens;
 using Observatorio.Api.Auth;
 using Observatorio.Api.Erros;
 using Observatorio.Domain.DTO;
+using Observatorio.Domain.DTO.Auth;
+using Observatorio.Domain.Entities;
 using Observatorio.Domain.Enums;
+using Observatorio.Domain.Interfaces.Repositories;
 
 namespace Observatorio.Api;
 
@@ -144,6 +147,7 @@ public class Startup
                 options.TokenValidationParameters = jwtOptions.ParametrosValidacao();
                 options.Events = new JwtBearerEvents
                 {
+                    OnTokenValidated = ValidarPerfilDoToken,
                     OnChallenge = async context =>
                     {
                         context.HandleResponse();
@@ -171,6 +175,30 @@ public class Startup
             options.AddPolicy(Politicas.GestorOuCurador, policy => policy.RequireClaim(JwtIssuerOptions.ClaimPermissao,
                 nameof(TipoUsuario.Gestor), nameof(TipoUsuario.Curador)));
         });
+    }
+
+    // O token vale até expirar (e é renovado a cada resposta), mas o administrador pode trocar o perfil ou o
+    // usuário ser removido: confere no banco a cada requisição autenticada. Perfil diferente = novo login.
+    private static async Task ValidarPerfilDoToken(TokenValidatedContext context)
+    {
+        AuthData auth;
+        try
+        {
+            auth = JwtIssuerOptions.GetAuthData(context.Principal!);
+        }
+        catch (Exception)
+        {
+            context.Fail("Token inválido.");
+            return;
+        }
+
+        var usuarios = context.HttpContext.RequestServices.GetRequiredService<IUsuarioRepository>();
+        var usuario = await usuarios.ObterPorIdAsync(auth.IdUsuario);
+        if (usuario is null
+            || !string.Equals(usuario.Perfil, PerfisUsuario.ParaPerfil(auth.Permissao), StringComparison.OrdinalIgnoreCase))
+        {
+            context.Fail("Perfil alterado ou usuário removido.");
+        }
     }
 
     // Limite global por IP + política estrita para login/cadastro (anti força-bruta).

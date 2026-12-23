@@ -4,6 +4,7 @@ using Observatorio.Domain.Entities;
 using Observatorio.Domain.Enums;
 using Observatorio.Domain.Exceptions;
 using Observatorio.Domain.Interfaces.Repositories;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Observatorio.Tests;
 
@@ -15,7 +16,7 @@ public class UsuarioServiceTests
     public UsuarioServiceTests()
     {
         _usuarioRepository = Substitute.For<IUsuarioRepository>();
-        _service = new UsuarioService(_usuarioRepository);
+        _service = new UsuarioService(_usuarioRepository, NullLogger<UsuarioService>.Instance);
     }
 
     [Fact]
@@ -93,6 +94,50 @@ public class UsuarioServiceTests
         Assert.True(logado.IsGestor);
         Assert.False(logado.IsCurador);
         Assert.DoesNotContain(typeof(UsuarioLogadoDTO).GetProperties(), p => p.Name.Contains("Senha", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Theory]
+    [InlineData("curador")]
+    [InlineData("gestor")]
+    [InlineData("admin")]
+    public async Task RegistrarUsuarioAsync_NaoDeixaEscolherPerfilAdministrativo(string perfil)
+    {
+        await Assert.ThrowsAsync<RegraNegocioException>(() =>
+            _service.RegistrarUsuarioAsync("João", "joao@teste.com", "123456", "123456", perfil, "Santa Rosa"));
+        _ = _usuarioRepository.DidNotReceiveWithAnyArgs().CriarAsync(default!);
+    }
+
+    [Fact]
+    public async Task AlterarPerfilAsync_AtribuiPerfilNormalizado()
+    {
+        _usuarioRepository.ObterPorIdAsync(7).Returns(new Usuario { Id = 7, Perfil = PerfisUsuario.Estudante });
+
+        await _service.AlterarPerfilAsync(new AuthData(1, TipoUsuario.Administrador), 7, " CURADOR ");
+
+        await _usuarioRepository.Received(1).AtualizarPerfilAsync(7, "curador");
+    }
+
+    [Fact]
+    public async Task AlterarPerfilAsync_RecusaOProprioPerfilPerfilInvalidoEUsuarioInexistente()
+    {
+        var admin = new AuthData(1, TipoUsuario.Administrador);
+        _usuarioRepository.ObterPorIdAsync(Arg.Any<int>()).Returns((Usuario?)null);
+
+        await Assert.ThrowsAsync<RegraNegocioException>(() => _service.AlterarPerfilAsync(admin, 1, "estudante"));
+        await Assert.ThrowsAsync<RegraNegocioException>(() => _service.AlterarPerfilAsync(admin, 7, "superusuario"));
+        await Assert.ThrowsAsync<RegraNegocioException>(() => _service.AlterarPerfilAsync(admin, 7, "gestor"));
+        await _usuarioRepository.DidNotReceiveWithAnyArgs().AtualizarPerfilAsync(default, default!);
+    }
+
+    [Fact]
+    public async Task ObterUsuarioLogadoAsync_MarcaAdministrador()
+    {
+        _usuarioRepository.ObterPorIdAsync(1).Returns(new Usuario { Id = 1, Nome = "Enzo", Perfil = PerfisUsuario.Admin });
+
+        var logado = await _service.ObterUsuarioLogadoAsync(new AuthData(1, TipoUsuario.Administrador));
+
+        Assert.True(logado.IsAdmin);
+        Assert.False(logado.IsCurador);
     }
 
     [Fact]

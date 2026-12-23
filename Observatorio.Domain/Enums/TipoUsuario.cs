@@ -7,5 +7,8 @@ public enum TipoUsuario
     Profissional = 1,
     Curador = 2,
     Gestor = 3,
-    Estudante = 4
+    Estudante = 4,
+
+    // Mantém os usuários e atribui os perfis (tela Usuários). Não é escolhido no autocadastro.
+    Administrador = 5
 }

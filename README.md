@@ -44,23 +44,18 @@ Toda resposta é `{ status, data, message, token, codigoErro }`: `success`; `avi
 
 ## Como Rodar
 
-### 1. Com Docker Compose (Recomendado — sobe Postgres 17 já com `etapa3/01..06` + Aplicação)
+### 1. Com Docker Compose (Recomendado — sobe Postgres 17 com `etapa3/01, 04, 05, 06` + `db/07` + Aplicação)
 ```bash
 cd aplicacao
 docker compose up --build
 ```
 Antes, defina `JWT_SECRET` (≥ 32 bytes aleatórios), por exemplo `export JWT_SECRET=$(openssl rand -base64 48)`. Acesse: `http://localhost:8080` (API em `http://localhost:8081`). Deploy em VPS/Kubernetes: veja `DEPLOY.md`.
 
-### Contas iniciais da carga (`02-carga-observatorio.sql`)
-Senha padrão da carga inicial (armazenada com `md5`): `123456`
-
-| Perfil | E-mail | Município |
-| :--- | :--- | :--- |
-| `profissional` | `ana.silva@cras.rs.gov.br` | Três de Maio |
-| `profissional` | `marcos.costa@caps.rs.gov.br` | Santa Rosa |
-| `curador` | `helena.becker@observatorio.setrem.br` | Três de Maio |
-| `gestor` | `carla.mendes@observatorio.setrem.br` | Santa Rosa |
-| `estudante` | `laura.schmidt@setrem.edu.br` | Horizontina |
+### Primeiro acesso (banco zerado)
+O banco sobe **sem dados de exemplo** (a carga `02-carga-observatorio.sql` não é mais aplicada).
+1. Crie sua conta em "Criar conta" (o autocadastro aceita só Psicologia ou Estudante).
+2. Torne-se administrador direto no banco: `UPDATE usuario SET perfil = 'admin' WHERE email = 'seu-email@dominio';`
+3. Entre de novo: o menu **Administração > Usuários** atribui os perfis de curadoria, gestão e administração.
 
 ### 2. Localmente com `.NET 10` (`appsettings.Development.json`)
 1. Em `Observatorio.Api/appsettings.Development.json`, ajuste `ConnectionStrings:DbConnection` para o seu PostgreSQL com os scripts `01` a `06` executados (em Development a chave JWT placeholder do `appsettings.json` é aceita).

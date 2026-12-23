@@ -132,7 +132,9 @@ function usuarioTemPerfil(usuario, perfisRequeridos) {
     return String(perfisRequeridos || '')
         .split(',')
         .map(p => p.trim().toLowerCase())
-        .some(p => (p === 'curador' && usuario.isCurador === true) || (p === 'gestor' && usuario.isGestor === true));
+        .some(p => (p === 'curador' && usuario.isCurador === true)
+            || (p === 'gestor' && usuario.isGestor === true)
+            || (p === 'admin' && usuario.isAdmin === true));
 }
 
 // ==================== PDF DAS VERSÕES ====================

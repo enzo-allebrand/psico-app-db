@@ -12,10 +12,11 @@ services:
     volumes:
       - pgdata_psico_observatorio:/var/lib/postgresql/data
       - ../etapa3/01-ddl-observatorio.sql:/docker-entrypoint-initdb.d/01-ddl-observatorio.sql:ro
-      - ../etapa3/02-carga-observatorio.sql:/docker-entrypoint-initdb.d/02-carga-observatorio.sql:ro
       - ../etapa3/04-logica-observatorio.sql:/docker-entrypoint-initdb.d/04-logica-observatorio.sql:ro
       - ../etapa3/05-explain-observatorio.sql:/docker-entrypoint-initdb.d/05-explain-observatorio.sql:ro
       - ../etapa3/06-lgpd-guardrail-observatorio.sql:/docker-entrypoint-initdb.d/06-lgpd-guardrail-observatorio.sql:ro
+      # Sem a carga de exemplo (02): o banco sobe zerado. Perfil "admin" para a tela Usuários.
+      - ./db/07-perfil-admin.sql:/docker-entrypoint-initdb.d/07-perfil-admin.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d observatorio_psico"]
       interval: 5s
