@@ -50,6 +50,7 @@ public class UsuarioRepository : IUsuarioRepository
                 FROM usuario
                 ORDER BY
                     CASE perfil
+                        WHEN 'admin' THEN 0
                         WHEN 'profissional' THEN 1
                         WHEN 'curador' THEN 2
                         WHEN 'gestor' THEN 3
@@ -71,6 +72,19 @@ public class UsuarioRepository : IUsuarioRepository
                 RETURNING id
                 """,
                 usuario,
+                transaction: tx));
+    }
+
+    public Task<int> AtualizarPerfilAsync(int id, string perfil)
+    {
+        return _db.ExecuteAsync(async (conn, tx) =>
+            await conn.ExecuteAsync(
+                """
+                UPDATE usuario
+                SET perfil = @Perfil
+                WHERE id = @Id
+                """,
+                new { Id = id, Perfil = perfil },
                 transaction: tx));
     }
 }

@@ -2,14 +2,15 @@ namespace Observatorio.Common;
 
 // Telas do Observatorio.Web e os perfis (usuario.perfil) que podem abri-las. Tela fora do catálogo de
 // restritas é liberada para qualquer usuário autenticado. Mesmas regras das policies da API:
-// Curadoria -> curador; Gestão/Auditoria -> gestor ou curador.
+// Curadoria -> curador; Gestão/Auditoria -> gestor ou curador; Usuários -> admin.
 public static class CatalogoTelas
 {
     private static readonly Dictionary<string, string[]> TelasRestritas = new(StringComparer.OrdinalIgnoreCase)
     {
         ["/curadoria"] = ["curador"],
         ["/gestao"] = ["gestor", "curador"],
-        ["/auditoria"] = ["gestor", "curador"]
+        ["/auditoria"] = ["gestor", "curador"],
+        ["/usuarios"] = ["admin"]
     };
 
     // Telas abertas sem login (não passam pelo controle de acesso).

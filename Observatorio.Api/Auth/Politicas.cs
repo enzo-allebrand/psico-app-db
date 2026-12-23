@@ -7,5 +7,6 @@ namespace Observatorio.Api.Auth;
 public static class Politicas
 {
     public const string Curador = nameof(TipoUsuario.Curador);
+    public const string Administrador = nameof(TipoUsuario.Administrador);
     public const string GestorOuCurador = "GestorOuCurador";
 }

@@ -51,7 +51,7 @@
             </div>
 
             <div class="offcanvas-body p-2 d-flex flex-column flex-grow-1 overflow-y-auto overflow-x-hidden">
-                <div class="sidebar-section-label">Pesquisa</div>
+                <div class="sidebar-section-label">Acervo</div>
                 <ul class="nav flex-column gap-1 w-100">
                     <li class="nav-item">
                         <a class="nav-link @Active("/Index")" asp-page="/Index" title="Início">
@@ -59,8 +59,8 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link @Active("/Busca")" asp-page="/Busca" title="Pesquisar no Acervo">
-                            <i class="bi bi-search"></i><span class="nav-text">Pesquisar no Acervo</span>
+                        <a class="nav-link @Active("/Busca")" asp-page="/Busca" title="Pesquisar">
+                            <i class="bi bi-search"></i><span class="nav-text">Pesquisar</span>
                         </a>
                     </li>
                     <li class="nav-item">
@@ -69,37 +69,38 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link @Active("/Leis")" asp-page="/Leis" title="Legislação Citada">
-                            <i class="bi bi-bank"></i><span class="nav-text">Legislação Citada</span>
+                        <a class="nav-link @Active("/Leis")" asp-page="/Leis" title="Legislação">
+                            <i class="bi bi-bank"></i><span class="nav-text">Legislação</span>
                         </a>
                     </li>
-                </ul>
-
-                <div class="sidebar-section-label">Pessoal</div>
-                <ul class="nav flex-column gap-1 w-100">
                     <li class="nav-item">
-                        <a class="nav-link @Active("/Estudo")" asp-page="/Estudo" title="Meus Estudos">
-                            <i class="bi bi-bookmark"></i><span class="nav-text">Meus Estudos</span>
+                        <a class="nav-link @Active("/Estudo")" asp-page="/Estudo" title="Meus estudos">
+                            <i class="bi bi-bookmark"></i><span class="nav-text">Meus estudos</span>
                         </a>
                     </li>
                 </ul>
 
                 @* Administração: oculta até o layout.js confirmar o perfil (gestor ou curador; Curadoria só curador). *@
-                <div class="sidebar-section-label d-none" data-perfil-requerido="gestor,curador">Administração</div>
-                <ul class="nav flex-column gap-1 w-100 d-none" data-perfil-requerido="gestor,curador">
+                <div class="sidebar-section-label d-none" data-perfil-requerido="gestor,curador,admin">Administração</div>
+                <ul class="nav flex-column gap-1 w-100 d-none" data-perfil-requerido="gestor,curador,admin">
                     <li class="nav-item d-none" data-perfil-requerido="curador">
-                        <a class="nav-link @Active("/Curadoria")" asp-page="/Curadoria" title="Curadoria Editorial">
-                            <i class="bi bi-check2-square"></i><span class="nav-text">Curadoria Editorial</span>
+                        <a class="nav-link @Active("/Curadoria")" asp-page="/Curadoria" title="Curadoria">
+                            <i class="bi bi-check2-square"></i><span class="nav-text">Curadoria</span>
                         </a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link @Active("/Gestao")" asp-page="/Gestao" title="Indicadores e LGPD">
-                            <i class="bi bi-bar-chart-line"></i><span class="nav-text">Indicadores e LGPD</span>
+                    <li class="nav-item d-none" data-perfil-requerido="gestor,curador">
+                        <a class="nav-link @Active("/Gestao")" asp-page="/Gestao" title="Indicadores">
+                            <i class="bi bi-bar-chart-line"></i><span class="nav-text">Indicadores</span>
                         </a>
                     </li>
-                    <li class="nav-item">
+                    <li class="nav-item d-none" data-perfil-requerido="gestor,curador">
                         <a class="nav-link @Active("/Auditoria")" asp-page="/Auditoria" title="Auditoria">
                             <i class="bi bi-clock-history"></i><span class="nav-text">Auditoria</span>
+                        </a>
+                    </li>
+                    <li class="nav-item d-none" data-perfil-requerido="admin">
+                        <a class="nav-link @Active("/Usuarios")" asp-page="/Usuarios" title="Usuários">
+                            <i class="bi bi-people"></i><span class="nav-text">Usuários</span>
                         </a>
                     </li>
                 </ul>

@@ -1,0 +1,46 @@
+@page
+@{
+    ViewData["Title"] = "Usuários";
+}
+
+<div class="page-header">
+    <h1 class="page-title">Usuários</h1>
+    <p class="page-subtitle">Atribua o perfil de cada pessoa. Quem se cadastra entra como Psicologia ou Estudante.</p>
+</div>
+
+<form id="formFiltroUsuarios" class="filtros-linha mb-3" role="search">
+    <div class="filtro-busca">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input id="filtroUsuario" class="form-control form-control-sm" placeholder="Filtrar por nome, e-mail ou município" aria-label="Filtrar usuários" />
+    </div>
+    <select id="filtroPerfilUsuario" class="form-select form-select-sm" aria-label="Perfil">
+        <option value="">Todos os perfis</option>
+        <option value="profissional">Psicologia</option>
+        <option value="estudante">Estudante</option>
+        <option value="curador">Curadoria</option>
+        <option value="gestor">Gestão</option>
+        <option value="admin">Administração</option>
+    </select>
+</form>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Pessoa</th>
+                    <th>Município</th>
+                    <th style="width: 220px">Perfil</th>
+                </tr>
+            </thead>
+            <tbody id="tbodyUsuarios">
+                <tr><td colspan="3" class="text-center text-muted py-4 small">Carregando...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/services/usuariosService.js" asp-append-version="true"></script>
+    <script src="~/js/pages/usuarios.js" asp-append-version="true"></script>
+}

@@ -6,7 +6,7 @@
 <div class="page-header d-flex flex-wrap align-items-end justify-content-between gap-2" id="acervoRoot">
     <div>
         <h1 class="page-title">Publicações</h1>
-        <p class="page-subtitle">Referências técnicas, resoluções e documentos catalogados com controle de versões.</p>
+        <p class="page-subtitle">Referências técnicas e documentos do acervo, com controle de versões.</p>
     </div>
     @* Ações de curadoria: ocultas até o layout.js confirmar o perfil curador (a API valida as regras). *@
     <div class="d-flex gap-2 d-none" data-perfil-requerido="curador">
@@ -19,27 +19,20 @@
     </div>
 </div>
 
-<div class="obs-card p-3 mb-3">
-    <form id="formFiltrosAcervo" class="row g-2 align-items-center">
-        <div class="col-md-5">
-            <input id="filtroTitulo" class="form-control form-control-sm" placeholder="Buscar por título da publicação..." />
-        </div>
-        <div class="col-md-3">
-            <select id="filtroCategoriaId" class="form-select form-select-sm">
-                <option value="">Todas as categorias</option>
-            </select>
-        </div>
-        <div class="col-md-2">
-            <div class="form-check mb-0">
-                <input id="filtroSemCategoria" class="form-check-input" type="checkbox" />
-                <label for="filtroSemCategoria" class="form-check-label small text-muted">Sem categoria</label>
-            </div>
-        </div>
-        <div class="col-md-2 text-end">
-            <button type="submit" class="btn btn-sm btn-outline-primary w-100">Aplicar filtros</button>
-        </div>
-    </form>
-</div>
+@* Filtros aplicados ao digitar/escolher (sem botão). *@
+<form id="formFiltrosAcervo" class="filtros-linha mb-3" role="search">
+    <div class="filtro-busca">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input id="filtroTitulo" class="form-control form-control-sm" placeholder="Filtrar por título" aria-label="Filtrar por título" />
+    </div>
+    <select id="filtroCategoriaId" class="form-select form-select-sm" aria-label="Categoria">
+        <option value="">Todas as categorias</option>
+    </select>
+    <div class="form-check mb-0">
+        <input id="filtroSemCategoria" class="form-check-input" type="checkbox" />
+        <label for="filtroSemCategoria" class="form-check-label small">Sem categoria</label>
+    </div>
+</form>
 
 <div class="card">
     <div class="table-responsive">
@@ -47,14 +40,13 @@
             <thead>
                 <tr>
                     <th>Publicação</th>
-                    <th>Datas</th>
                     <th>Categorias</th>
-                    <th>Versão atual</th>
-                    <th class="text-end">Ações</th>
+                    <th>Versão</th>
+                    <th class="text-end"><span class="visually-hidden">Página oficial</span></th>
                 </tr>
             </thead>
             <tbody id="tbodyPublicacoes">
-                <tr><td colspan="5" class="text-center text-muted py-4 small">Carregando publicações...</td></tr>
+                <tr><td colspan="4" class="text-center text-muted py-4 small">Carregando publicações...</td></tr>
             </tbody>
         </table>
     </div>

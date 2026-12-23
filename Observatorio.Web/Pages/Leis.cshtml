@@ -1,12 +1,12 @@
 @page
 @{
-    ViewData["Title"] = "Legislação Citada";
+    ViewData["Title"] = "Legislação citada";
 }
 
 <div class="page-header d-flex flex-wrap align-items-end justify-content-between gap-2" id="leisRoot">
     <div>
-        <h1 class="page-title">Legislação Citada</h1>
-        <p class="page-subtitle">Acompanhamento de leis referenciadas nas publicações, vigência atual e status de incorporação ao acervo.</p>
+        <h1 class="page-title">Legislação citada</h1>
+        <p class="page-subtitle">Leis referenciadas nas publicações, com vigência e onde são citadas.</p>
     </div>
     @* Visível só para curador (layout.js); a API valida a permissão. *@
     <button class="btn btn-primary btn-sm d-none" data-perfil-requerido="curador" data-bs-toggle="modal" data-bs-target="#modalNovaLei">
@@ -14,40 +14,11 @@
     </button>
 </div>
 
-<div class="row g-4">
-    <div class="col-lg-7">
-        <div class="card">
-            <div class="card-header">Normas mapeadas</div>
-            <div class="table-responsive">
-                <table class="table table-hover">
-                    <thead>
-                        <tr>
-                            <th>Lei e ementa</th>
-                            <th>Vigência</th>
-                            <th>Acervo</th>
-                            <th class="text-center">Citações</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody id="tbodyLeis">
-                        <tr><td colspan="5" class="text-center text-muted py-4 small">Carregando...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-lg-5">
-        <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <span>Ocorrências nas publicações</span>
-                <button type="button" id="btnLimparFiltroLei" class="btn btn-sm btn-link text-decoration-none p-0 d-none">Ver todas</button>
-            </div>
-            <div class="list-group list-group-flush" id="listaCitacoes">
-                <div class="p-4 small text-muted text-center">Carregando...</div>
-            </div>
-        </div>
-    </div>
+@* Uma lei por linha; as citações abrem dentro da própria lei (antes ficavam num painel ao lado). *@
+<div class="card">
+    <ul class="list-group list-group-flush" id="listaLeis">
+        <li class="list-group-item bg-transparent text-center text-muted py-4 small">Carregando...</li>
+    </ul>
 </div>
 
 @* Modal de curadoria: aberto só pelo botão "Catalogar lei" (visível apenas para curador). *@

@@ -11,6 +11,7 @@ public class UsuarioLogadoDTO
     public string Municipio { get; set; } = string.Empty;
     public bool IsCurador { get; set; }
     public bool IsGestor { get; set; }
+    public bool IsAdmin { get; set; }
 }
 
 // Resultado do LoginService: a controller emite o token a partir do Auth.

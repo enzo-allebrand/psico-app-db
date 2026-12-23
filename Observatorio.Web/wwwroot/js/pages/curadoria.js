@@ -20,9 +20,8 @@
 
         tbody.innerHTML = lista.map(c => {
             const situacao = c.origem === 'IA'
-                ? '<span class="obs-tag obs-tag-warning">Sugestão automática · Pendente</span>'
-                : `<span class="obs-tag obs-tag-success">Homologada</span>
-                   <div class="text-muted mt-1" style="font-size:0.75rem">${escapeHtml(c.curadorNome || '')}${c.dataRevisao ? ` · ${fmtData(c.dataRevisao)}` : ''}</div>`;
+                ? '<span class="obs-tag obs-tag-warning">Pendente</span>'
+                : `<span class="obs-tag obs-tag-success" title="${escapeHtml(c.curadorNome || '')}${c.dataRevisao ? ` em ${fmtData(c.dataRevisao)}` : ''}">Homologada</span>`;
 
             return `
                 <tr>
@@ -31,7 +30,7 @@
                     <td class="small">${situacao}</td>
                     <td class="text-end text-nowrap">
                         ${c.origem === 'IA' ? `<button type="button" class="btn btn-sm btn-primary btn-homologar me-1" data-id="${c.id}">Aprovar</button>` : ''}
-                        <button type="button" class="btn btn-sm btn-outline-danger btn-excluir-cls" data-id="${c.id}" title="Remover"><i class="bi bi-trash"></i></button>
+                        <button type="button" class="btn btn-sm btn-link text-danger btn-excluir-cls" data-id="${c.id}" title="Remover classificação" aria-label="Remover classificação"><i class="bi bi-trash"></i></button>
                     </td>
                 </tr>`;
         }).join('');
@@ -54,9 +53,7 @@
         const btn = e.target.closest('button[data-origem]');
         if (!btn) return;
         filtroOrigem = btn.dataset.origem;
-        this.querySelectorAll('button').forEach(b => {
-            b.className = b === btn ? 'btn btn-primary' : 'btn btn-outline-secondary';
-        });
+        this.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
         carregarPainel();
     });
 
@@ -75,6 +72,9 @@
 
         const btnExc = e.target.closest('.btn-excluir-cls');
         if (btnExc) {
+            if (!window.confirm('Remover esta classificação?')) {
+                return;
+            }
             try {
                 const res = await Curadoria_ExcluirClassificacao(btnExc.dataset.id);
                 mostrarAlerta('sucesso', mensagemRetorno(res));
@@ -93,6 +93,7 @@
                 eixoId: parseInt(this.eixoId.value, 10),
                 origem: this.origem.value
             });
+            bootstrap.Modal.getInstance(document.getElementById('modalNovaClassificacao'))?.hide();
             mostrarAlerta('sucesso', mensagemRetorno(res));
             carregarPainel();
         } catch (err) {

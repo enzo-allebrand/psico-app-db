@@ -51,6 +51,13 @@ public class ControllersSecurityTests
         "LeisController.AtualizarVigencia"
     ];
 
+    // Manutenção de usuários (perfis): só o administrador.
+    private static readonly HashSet<string> SomenteAdministrador =
+    [
+        "UsuariosController.Listar",
+        "UsuariosController.AlterarPerfil"
+    ];
+
     // Antes: [Authorize(Roles = "gestor,curador")].
     private static readonly HashSet<string> GestorOuCurador =
     [
@@ -145,6 +152,19 @@ public class ControllersSecurityTests
     }
 
     [Fact]
+    public void ActionsDeUsuarios_DevemExigirPolicyAdministrador()
+    {
+        var erradas = Actions()
+            .Where(x => SomenteAdministrador.Contains(Nome(x.Controller, x.Action)))
+            .Where(x => EhAnonima(x.Controller, x.Action) || !Policies(x.Controller, x.Action).SetEquals([Politicas.Administrador]))
+            .Select(x => Nome(x.Controller, x.Action))
+            .ToList();
+
+        Assert.Empty(erradas);
+        Assert.Equal(SomenteAdministrador.Count, Actions().Count(x => SomenteAdministrador.Contains(Nome(x.Controller, x.Action))));
+    }
+
+    [Fact]
     public void ActionsDeGestao_DevemExigirPolicyGestorOuCurador()
     {
         var erradas = Actions()
@@ -163,7 +183,8 @@ public class ControllersSecurityTests
         // Endpoint novo com policy precisa entrar nas listas acima (e ser revisado).
         var inesperadas = Actions()
             .Where(x => !EhAnonima(x.Controller, x.Action))
-            .Where(x => !SomenteCurador.Contains(Nome(x.Controller, x.Action)) && !GestorOuCurador.Contains(Nome(x.Controller, x.Action)))
+            .Where(x => !SomenteCurador.Contains(Nome(x.Controller, x.Action)) && !GestorOuCurador.Contains(Nome(x.Controller, x.Action))
+                        && !SomenteAdministrador.Contains(Nome(x.Controller, x.Action)))
             .Where(x => Policies(x.Controller, x.Action).Count > 0)
             .Select(x => $"{Nome(x.Controller, x.Action)} [{string.Join(",", Policies(x.Controller, x.Action))}]")
             .ToList();
