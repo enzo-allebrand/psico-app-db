@@ -23,7 +23,9 @@
 
         document.title = `${pub.titulo} · Observatório CREPOP`;
         document.getElementById('pubTitulo').textContent = pub.titulo;
-        document.getElementById('pubSubtitulo').textContent = `${pub.tipo} · ${pub.fonteNome}${pub.obraTitulo ? ` · Obra: ${pub.obraTitulo}` : ''}`;
+        // A obra só aparece quando o título dela é diferente do da publicação (normalmente é o mesmo).
+        const obraDiferente = pub.obraTitulo && pub.obraTitulo !== pub.titulo ? ` · Obra: ${pub.obraTitulo}` : '';
+        document.getElementById('pubSubtitulo').textContent = `${pub.tipo} · ${pub.fonteNome}${obraDiferente}`;
 
         const botoesTopo = [];
         if (versaoAtual && versaoAtual.temPdfReal) {
@@ -42,11 +44,15 @@
             : '';
 
         document.getElementById('pubDataSite').textContent = fmtData(pub.dataSite);
-        document.getElementById('pubDataObra').textContent = `Ano da obra: ${fmtAno(pub.dataObra)}`;
-        document.getElementById('pubVersaoVigente').textContent = pub.numeroVersaoVigente ? `Versão ${pub.numeroVersaoVigente}` : 'Sem arquivo';
-        document.getElementById('pubDataConferencia').textContent = `Conferida em ${fmtData(pub.dataConferencia)}`;
+        document.getElementById('pubDataObra').textContent = fmtAno(pub.dataObra);
+        document.getElementById('pubVersaoVigente').textContent = pub.numeroVersaoVigente ? `v${pub.numeroVersaoVigente}` : 'Sem arquivo';
+        document.getElementById('pubDataConferencia').textContent = fmtData(pub.dataConferencia);
 
         const areaCat = document.getElementById('areaCategoriasPub');
+        const tags = pub.categorias
+            ? `<div class="d-flex flex-wrap gap-1">${pub.categorias.split(', ').map(c => `<span class="obs-tag">${escapeHtml(c)}</span>`).join('')}</div>`
+            : '<span class="text-muted">Nenhuma categoria</span>';
+
         if (podeEditar) {
             const checks = data.todasCategorias.map(c => `
                 <div class="form-check mb-0">
@@ -54,44 +60,59 @@
                     <label class="form-check-label small" for="det_cat_${c.id}">${escapeHtml(c.nome)}</label>
                 </div>`).join('');
             areaCat.innerHTML = `
-                <form id="formAtualizarCategorias">
+                <div class="d-flex flex-wrap align-items-center gap-2" id="categoriasLeitura">
+                    ${tags}
+                    <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" id="btnEditarCategorias">Editar</button>
+                </div>
+                <form id="formAtualizarCategorias" class="d-none">
                     <div class="d-flex flex-wrap gap-3 mb-2">${checks}</div>
-                    <button type="submit" class="btn btn-sm btn-outline-primary">Salvar categorias</button>
+                    <button type="submit" class="btn btn-sm btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-sm btn-link text-decoration-none" id="btnCancelarCategorias">Cancelar</button>
                 </form>`;
-        } else if (pub.categorias) {
-            areaCat.innerHTML = `<div class="d-flex flex-wrap gap-1">${pub.categorias.split(', ').map(c => `<span class="obs-tag">${escapeHtml(c)}</span>`).join('')}</div>`;
         } else {
-            areaCat.innerHTML = '<div class="small text-muted">Nenhuma categoria atribuída.</div>';
+            areaCat.innerHTML = tags;
         }
 
         const listaVersoes = document.getElementById('listaVersoes');
         if (data.versoes.length === 0) {
             listaVersoes.innerHTML = '<div class="p-3 small text-muted">Nenhuma versão registrada para esta publicação.</div>';
         } else {
-            listaVersoes.innerHTML = data.versoes.map(v => `
-                <div class="list-group-item bg-transparent ${v.id === data.versaoVisualizadaId ? 'border-start border-3 border-primary' : ''}">
+            // Ações como texto (Ver páginas, Ler, Baixar); as da curadoria ficam no menu "⋯".
+            listaVersoes.innerHTML = data.versoes.map(v => {
+                const selecionada = v.id === data.versaoVisualizadaId;
+                const nomePdf = escapeHtml(nomeArquivoPdf(pub.titulo, v.numeroVersao));
+                const menuCuradoria = podeEditar ? `
+                    <div class="dropdown">
+                        <button type="button" class="btn btn-sm btn-link text-secondary p-0" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Mais ações da versão ${v.numeroVersao}">
+                            <i class="bi bi-three-dots"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalAnexarPdf" data-versao-id="${v.id}" data-versao-num="${v.numeroVersao}"><i class="bi bi-upload me-2"></i>Enviar PDF</button></li>
+                            <li><button type="button" class="dropdown-item text-danger btn-excluir-versao" data-versao-id="${v.id}" data-versao-num="${v.numeroVersao}"><i class="bi bi-trash me-2"></i>Remover versão</button></li>
+                        </ul>
+                    </div>` : '';
+
+                return `
+                <div class="list-group-item bg-transparent versao-item ${selecionada ? 'versao-item--selecionada' : ''}">
                     <div class="d-flex justify-content-between align-items-start gap-2">
                         <div class="min-w-0">
                             <div class="d-flex flex-wrap align-items-center gap-2">
                                 <strong class="small">Versão ${v.numeroVersao}</strong>
-                                <span class="obs-tag ${v.vigente ? 'obs-tag-success' : ''}">${v.vigente ? 'Vigente' : 'Arquivada'}</span>
+                                ${v.vigente ? '<span class="obs-tag obs-tag-success">Vigente</span>' : '<span class="obs-tag">Arquivada</span>'}
                             </div>
-                            <div class="text-muted mt-1" style="font-size:0.76rem">Pub.: ${fmtData(v.dataPublicacao)} · ${v.qtdPaginas} pág.</div>
-                            <div class="mt-1" style="font-size:0.75rem">
-                                ${v.temPdfReal
-                                    ? `<span class="text-success"><i class="bi bi-file-earmark-pdf-fill me-1"></i>PDF armazenado (${escapeHtml(v.tamanhoFormatado)})</span>`
-                                    : '<span class="text-muted"><i class="bi bi-file-earmark-x me-1"></i>Sem PDF completo anexado</span>'}
-                            </div>
+                            <div class="meta-line mt-1">${fmtData(v.dataPublicacao)} · ${v.qtdPaginas} pág.${v.temPdfReal ? ` · PDF ${escapeHtml(v.tamanhoFormatado)}` : ' · sem PDF'}</div>
                         </div>
-                        <div class="d-flex flex-wrap gap-1 flex-shrink-0">
-                            <button type="button" class="btn btn-sm btn-outline-secondary btn-ver-versao" data-versao-id="${v.id}" title="Ver páginas indexadas"><i class="bi bi-list-ul"></i></button>
-                            ${v.temPdfReal ? `<a href="#" data-pdf-acao="visualizar" data-versao-id="${v.id}" class="btn btn-sm btn-outline-primary" title="Abrir PDF"><i class="bi bi-file-earmark-pdf"></i></a>
-                                              <a href="#" data-pdf-acao="download" data-versao-id="${v.id}" data-nome-arquivo="${escapeHtml(nomeArquivoPdf(pub.titulo, v.numeroVersao))}" class="btn btn-sm btn-outline-secondary" title="Baixar PDF"><i class="bi bi-download"></i></a>` : ''}
-                            ${podeEditar ? `<button type="button" class="btn btn-sm btn-outline-primary" title="Enviar PDF" data-bs-toggle="modal" data-bs-target="#modalAnexarPdf" data-versao-id="${v.id}" data-versao-num="${v.numeroVersao}"><i class="bi bi-upload"></i></button>
-                                            <button type="button" class="btn btn-sm btn-outline-danger btn-excluir-versao" data-versao-id="${v.id}" title="Remover versão"><i class="bi bi-trash"></i></button>` : ''}
-                        </div>
+                        ${menuCuradoria}
                     </div>
-                </div>`).join('');
+                    <div class="versao-acoes">
+                        ${selecionada
+                            ? '<span class="text-muted">Páginas exibidas ao lado</span>'
+                            : `<button type="button" class="btn btn-link p-0 btn-ver-versao" data-versao-id="${v.id}">Ver páginas</button>`}
+                        ${v.temPdfReal ? `<a href="#" data-pdf-acao="visualizar" data-versao-id="${v.id}">Ler PDF</a>
+                                          <a href="#" data-pdf-acao="download" data-versao-id="${v.id}" data-nome-arquivo="${nomePdf}">Baixar</a>` : ''}
+                    </div>
+                </div>`;
+            }).join('');
         }
 
         document.getElementById('lblResumoPaginas').textContent = versaoAtual
@@ -104,8 +125,8 @@
         } else {
             const rows = data.paginas.map(pg => `
                 <tr>
-                    <td class="mono small fw-semibold">${pg.numeroImpresso ?? 's/n'}</td>
-                    <td class="mono small">
+                    <td class="small fw-semibold">${pg.numeroImpresso ?? 's/n'}</td>
+                    <td class="small">
                         ${versaoAtual && versaoAtual.temPdfReal
                             ? `<a href="#" data-pdf-acao="visualizar" data-versao-id="${versaoAtual.id}" data-pagina="${pg.numeroArquivo}" class="text-decoration-none">${pg.numeroArquivo} <i class="bi bi-box-arrow-up-right" style="font-size:0.7rem"></i></a>`
                             : `<span class="text-muted">${pg.numeroArquivo}</span>`}
@@ -114,9 +135,9 @@
                 </tr>`).join('');
 
             areaPaginas.innerHTML = `
-                <div class="table-responsive" style="max-height: 560px; overflow-y: auto;">
+                <div class="table-responsive tabela-paginas">
                     <table class="table table-sm">
-                        <thead><tr><th style="width:90px">Impressa</th><th style="width:85px">PDF</th><th>Trecho</th></tr></thead>
+                        <thead><tr><th style="width:90px">Página</th><th style="width:85px">PDF</th><th>Trecho</th></tr></thead>
                         <tbody>${rows}</tbody>
                     </table>
                 </div>`;
@@ -130,8 +151,19 @@
             return;
         }
 
+        const btnEditarCat = e.target.closest('#btnEditarCategorias, #btnCancelarCategorias');
+        if (btnEditarCat) {
+            const editando = btnEditarCat.id === 'btnEditarCategorias';
+            document.getElementById('categoriasLeitura').classList.toggle('d-none', editando);
+            document.getElementById('formAtualizarCategorias').classList.toggle('d-none', !editando);
+            return;
+        }
+
         const btnExc = e.target.closest('.btn-excluir-versao');
         if (btnExc) {
+            if (!window.confirm(`Remover a versão ${btnExc.dataset.versaoNum}? Se o banco não permitir, nada é alterado.`)) {
+                return;
+            }
             try {
                 const res = await Acervo_ExcluirVersao(pubId, btnExc.dataset.versaoId);
                 mostrarAlerta('aviso', mensagemRetorno(res));

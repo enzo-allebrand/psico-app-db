@@ -1,13 +1,14 @@
 (function () {
     // Curador: preenche o modal de catalogação (a API valida a permissão).
     let podeEditar = false;
-    let leiSelecionadaId = null;
+    // Citações já carregadas por lei (abrir/fechar de novo não consulta a API outra vez).
+    const citacoesPorLei = new Map();
 
     async function carregarPainel() {
         try {
-            const data = extrairDadosRetorno(await Leis_ObterPainel(leiSelecionadaId));
+            const data = extrairDadosRetorno(await Leis_ObterPainel(null));
+            citacoesPorLei.clear();
             renderizarLeis(data.leis);
-            renderizarCitacoes(data.citacoes);
             if (podeEditar) {
                 preencherModal(data.fontes, data.publicacoes);
             }
@@ -28,73 +29,85 @@
         }
     }
 
-    function renderizarLeis(leis) {
-        const tbody = document.getElementById('tbodyLeis');
-        if (!leis || leis.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4 small">Nenhuma lei cadastrada.</td></tr>';
-            return;
+    function classeVigencia(situacao) {
+        switch (situacao) {
+            case 'Em vigor': return 'obs-tag-success';
+            case 'Revogada': return 'obs-tag-danger';
+            case 'Alterada': return 'obs-tag-warning';
+            default: return '';
         }
-
-        tbody.innerHTML = leis.map(l => {
-            const vigTag = l.situacaoVigencia === 'Em vigor' ? 'obs-tag-success'
-                : l.situacaoVigencia === 'Revogada' ? 'obs-tag-danger'
-                : l.situacaoVigencia === 'Alterada' ? 'obs-tag-warning' : '';
-
-            return `
-                <tr class="${leiSelecionadaId === l.id ? 'table-active' : ''}">
-                    <td>
-                        <div class="fw-semibold small">Lei nº ${escapeHtml(l.numero)} <span class="text-muted fw-normal">· ${fmtData(l.dataLei)}</span></div>
-                        <div class="small text-muted mt-1">${escapeHtml(l.ementa)}</div>
-                    </td>
-                    <td class="small text-nowrap">
-                        <span class="obs-tag ${vigTag}">${escapeHtml(l.situacaoVigencia)}</span>
-                        <div class="text-muted mt-1" style="font-size:0.74rem">Verif. ${fmtData(l.dataConferencia)}</div>
-                    </td>
-                    <td class="small text-nowrap">
-                        ${l.noAcervo ? '<span class="obs-tag obs-tag-success">Incorporada</span>' : '<span class="obs-tag obs-tag-warning">Pendente</span>'}
-                    </td>
-                    <td class="text-center">
-                        <div class="fw-bold">${l.totalCitacoesFuncao}</div>
-                        <div class="text-muted" style="font-size:0.74rem">${l.publicacoesQueCitam} obra(s)</div>
-                    </td>
-                    <td class="text-end">
-                        <button type="button" class="btn btn-sm btn-outline-secondary btn-filtrar-lei" data-id="${l.id}">Ver citações</button>
-                    </td>
-                </tr>`;
-        }).join('');
     }
 
-    function renderizarCitacoes(citacoes) {
-        const btnLimpar = document.getElementById('btnLimparFiltroLei');
-        btnLimpar.classList.toggle('d-none', !leiSelecionadaId);
-
-        const lista = document.getElementById('listaCitacoes');
-        if (!citacoes || citacoes.length === 0) {
-            lista.innerHTML = '<div class="p-4 small text-muted text-center">Nenhuma citação registrada para o filtro selecionado.</div>';
+    function renderizarLeis(leis) {
+        const lista = document.getElementById('listaLeis');
+        if (!leis || leis.length === 0) {
+            lista.innerHTML = '<li class="list-group-item bg-transparent text-center text-muted py-4 small">Nenhuma lei cadastrada.</li>';
             return;
         }
 
-        lista.innerHTML = citacoes.map(c => `
-            <div class="list-group-item bg-transparent small py-3">
-                <div class="d-flex justify-content-between align-items-center mb-1">
-                    <strong>Lei nº ${escapeHtml(c.leiNumero)}</strong>
-                    <span class="obs-tag ${c.versaoVigente ? 'obs-tag-success' : ''}">v${c.numeroVersao}</span>
+        lista.innerHTML = leis.map(l => `
+            <li class="list-group-item bg-transparent lei-item">
+                <div class="lei-linha">
+                    <div class="min-w-0">
+                        <div class="fw-semibold">Lei nº ${escapeHtml(l.numero)} <span class="text-muted fw-normal small">· ${fmtData(l.dataLei)}</span></div>
+                        <div class="small text-muted mt-1">${escapeHtml(l.ementa)}</div>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                            <span class="obs-tag ${classeVigencia(l.situacaoVigencia)}" title="Verificada em ${fmtData(l.dataConferencia)}">${escapeHtml(l.situacaoVigencia)}</span>
+                            ${l.noAcervo ? '' : '<span class="obs-tag obs-tag-warning">Fora do acervo</span>'}
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-secondary btn-citacoes text-nowrap" data-id="${l.id}"
+                            aria-expanded="false" aria-controls="citacoes_${l.id}" ${l.totalCitacoesFuncao > 0 ? '' : 'disabled'}>
+                        ${l.totalCitacoesFuncao} citação(ões) em ${l.publicacoesQueCitam} obra(s)
+                        <i class="bi bi-chevron-down ms-1"></i>
+                    </button>
                 </div>
-                <a href="/PublicacaoDetalhe/${c.publicacaoId}" class="text-decoration-none d-block mb-1">${escapeHtml(c.publicacaoTitulo)}</a>
-                <div class="text-muted" style="font-size:0.78rem">Página impressa ${c.numeroImpresso ?? 's/n'} · PDF ${c.numeroArquivo}</div>
+                <div class="lei-citacoes d-none" id="citacoes_${l.id}"></div>
+            </li>`).join('');
+    }
+
+    function htmlCitacoes(citacoes) {
+        if (!citacoes || citacoes.length === 0) {
+            return '<div class="small text-muted">Nenhuma citação registrada.</div>';
+        }
+
+        return citacoes.map(c => `
+            <div class="lei-citacao">
+                <a href="/PublicacaoDetalhe/${c.publicacaoId}" class="text-decoration-none">${escapeHtml(c.publicacaoTitulo)}</a>
+                <div class="meta-line">v${c.numeroVersao}${c.versaoVigente ? ' (vigente)' : ''} · p. ${c.numeroImpresso ?? 's/n'} (PDF ${c.numeroArquivo})</div>
             </div>`).join('');
     }
 
-    document.getElementById('tbodyLeis').addEventListener('click', function (e) {
-        const btn = e.target.closest('.btn-filtrar-lei');
-        if (!btn) return;
-        leiSelecionadaId = parseInt(btn.dataset.id, 10);
-        carregarPainel();
-    });
+    async function alternarCitacoes(botao) {
+        const leiId = parseInt(botao.dataset.id, 10);
+        const area = document.getElementById(`citacoes_${leiId}`);
+        const abrir = area.classList.contains('d-none');
 
-    document.getElementById('btnLimparFiltroLei').addEventListener('click', function () {
-        leiSelecionadaId = null;
-        carregarPainel();
+        area.classList.toggle('d-none', !abrir);
+        botao.setAttribute('aria-expanded', String(abrir));
+        botao.querySelector('.bi')?.classList.toggle('bi-chevron-up', abrir);
+        botao.querySelector('.bi')?.classList.toggle('bi-chevron-down', !abrir);
+        if (!abrir || citacoesPorLei.has(leiId)) {
+            if (abrir) area.innerHTML = htmlCitacoes(citacoesPorLei.get(leiId));
+            return;
+        }
+
+        area.innerHTML = '<div class="small text-muted">Carregando...</div>';
+        try {
+            const data = extrairDadosRetorno(await Leis_ObterPainel(leiId));
+            citacoesPorLei.set(leiId, data.citacoes);
+            area.innerHTML = htmlCitacoes(data.citacoes);
+        } catch (err) {
+            area.innerHTML = '';
+            mostrarErroApi(err);
+        }
+    }
+
+    document.getElementById('listaLeis').addEventListener('click', function (e) {
+        const btn = e.target.closest('.btn-citacoes');
+        if (btn) {
+            alternarCitacoes(btn);
+        }
     });
 
     const formNovaLei = document.getElementById('formNovaLei');

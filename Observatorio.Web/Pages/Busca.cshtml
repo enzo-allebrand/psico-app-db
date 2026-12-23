@@ -1,59 +1,62 @@
 @page
 @{
-    ViewData["Title"] = "Pesquisar no Acervo";
+    ViewData["Title"] = "Pesquisar";
 }
 
 <div class="page-header">
-    <h1 class="page-title">Pesquisar no Acervo</h1>
-    <p class="page-subtitle">Localize trechos nas referências técnicas com indicação da edição, página editorial e fonte oficial.</p>
+    <h1 class="page-title">Pesquisar no acervo</h1>
+    <p class="page-subtitle">Trechos das referências técnicas com edição e página para citação.</p>
 </div>
 
-<div class="obs-card p-4 mb-4">
-    <form id="formBusca" class="row g-3">
-        <div class="col-lg-6">
-            <label for="buscaTermo" class="form-label small fw-semibold">Palavra ou expressão</label>
-            <input id="buscaTermo" name="termo" class="form-control" placeholder="Ex.: sigilo profissional, Lei 10.216, acolhimento..." maxlength="120" required />
-        </div>
-        <div class="col-lg-4">
-            <label for="buscaFinalidade" class="form-label small fw-semibold">Finalidade da consulta</label>
-            <input id="buscaFinalidade" name="finalidade" class="form-control" value="Fundamentação técnica de relatório" list="finalidadesComuns" maxlength="120" required />
-            <datalist id="finalidadesComuns">
-                <option value="Fundamentação técnica de relatório"></option>
-                <option value="Pesquisa acadêmica e estudo"></option>
-                <option value="Verificação de base legal e ética"></option>
-                <option value="Planejamento de ações no serviço"></option>
-            </datalist>
-        </div>
-        <div class="col-lg-2">
-            <label for="buscaPrazo" class="form-label small fw-semibold">Retenção do histórico</label>
-            <select id="buscaPrazo" name="prazoGuardaDias" class="form-select">
-                <option value="15">15 dias</option>
-                <option value="30" selected>30 dias</option>
-                <option value="60">60 dias</option>
-                <option value="90">90 dias</option>
-                <option value="180">180 dias</option>
-                <option value="365">365 dias</option>
-            </select>
-        </div>
+<form id="formBusca" class="mb-4" role="search">
+    <div class="busca-principal">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input id="buscaTermo" name="termo" class="form-control" aria-label="Palavra ou expressão"
+               placeholder="Ex.: sigilo profissional, Lei 10.216, acolhimento" maxlength="120" required />
+        <button id="btnPesquisar" type="submit" class="btn btn-primary">Pesquisar</button>
+    </div>
 
-        <div class="col-12 d-flex flex-wrap align-items-center justify-content-between gap-2 pt-1">
-            <div class="d-flex flex-wrap align-items-center gap-3">
-                <div class="form-check mb-0">
-                    <input id="buscaIncluirNaoVigentes" name="incluirNaoVigentes" class="form-check-input" type="checkbox" />
-                    <label for="buscaIncluirNaoVigentes" class="form-check-label small text-muted">
-                        Incluir versões arquivadas (citações históricas)
-                    </label>
-                </div>
-                <span class="small text-muted">
-                    <i class="bi bi-shield-check me-1"></i>Não informe dados pessoais de pessoas atendidas.
-                </span>
+    @* LGPD: toda pesquisa é gravada no histórico com finalidade e prazo de guarda. Os campos têm padrão e ficam
+       recolhidos; o resumo mostra o que será gravado. *@
+    <div class="busca-opcoes-resumo">
+        <i class="bi bi-shield-check" aria-hidden="true"></i>
+        <span id="resumoOpcoesBusca"></span>
+        <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" data-bs-toggle="collapse"
+                data-bs-target="#opcoesBusca" aria-expanded="false" aria-controls="opcoesBusca">Opções</button>
+    </div>
+
+    <div class="collapse" id="opcoesBusca">
+        <div class="obs-card p-3 mt-2 row g-3 mx-0">
+            <div class="col-md-6">
+                <label for="buscaFinalidade" class="form-label small fw-semibold">Finalidade da consulta</label>
+                <input id="buscaFinalidade" name="finalidade" class="form-control form-control-sm" value="Fundamentação técnica de relatório" list="finalidadesComuns" maxlength="120" />
+                <datalist id="finalidadesComuns">
+                    <option value="Fundamentação técnica de relatório"></option>
+                    <option value="Pesquisa acadêmica e estudo"></option>
+                    <option value="Verificação de base legal e ética"></option>
+                    <option value="Planejamento de ações no serviço"></option>
+                </datalist>
             </div>
-            <button id="btnPesquisar" type="submit" class="btn btn-primary px-4 fw-medium">
-                <i class="bi bi-search me-1"></i>Pesquisar
-            </button>
+            <div class="col-md-3">
+                <label for="buscaPrazo" class="form-label small fw-semibold">Guardar no histórico por</label>
+                <select id="buscaPrazo" name="prazoGuardaDias" class="form-select form-select-sm">
+                    <option value="15">15 dias</option>
+                    <option value="30" selected>30 dias</option>
+                    <option value="60">60 dias</option>
+                    <option value="90">90 dias</option>
+                    <option value="180">180 dias</option>
+                    <option value="365">365 dias</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <div class="form-check mb-1">
+                    <input id="buscaIncluirNaoVigentes" name="incluirNaoVigentes" class="form-check-input" type="checkbox" />
+                    <label for="buscaIncluirNaoVigentes" class="form-check-label small">Incluir versões arquivadas</label>
+                </div>
+            </div>
         </div>
-    </form>
-</div>
+    </div>
+</form>
 
 <div id="areaResultados"></div>
 

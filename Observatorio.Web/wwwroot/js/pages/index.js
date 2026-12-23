@@ -10,42 +10,43 @@
         const r = data.resumo;
 
         document.getElementById('kpiPublicacoes').textContent = r.totalPublicacoes;
-        document.getElementById('kpiVersoes').textContent = `${r.totalVersoes} versões arquivadas`;
         document.getElementById('kpiPaginas').textContent = r.totalPaginas;
         document.getElementById('kpiClassificacoes').textContent = r.classificacoesCurador;
-        document.getElementById('kpiPendentesIa').textContent = r.classificacoesIaPendentes > 0
-            ? `${r.classificacoesIaPendentes} aguardando revisão editorial`
-            : 'Todas revisadas pela curadoria';
         document.getElementById('kpiLeis').textContent = r.totalLeisCitadas;
-        document.getElementById('kpiLeisPendentes').textContent = `${r.leisForaDoAcervo} pendentes de incorporação`;
 
-        const atalhoCur = document.getElementById('atalhoCuradoriaSub');
-        if (atalhoCur) {
-            atalhoCur.textContent = `${r.classificacoesIaPendentes} classificação(ões) pendente(s)`;
+        // Curadoria: só aparece quando há algo para revisar (o bloco é exibido apenas para curador).
+        const aviso = document.getElementById('avisoCuradoria');
+        if (aviso && r.classificacoesIaPendentes > 0) {
+            aviso.innerHTML = `
+                <a href="/Curadoria" class="aviso-acao">
+                    <i class="bi bi-check2-square"></i>
+                    <span><strong>${r.classificacoesIaPendentes}</strong> classificação(ões) aguardando revisão da curadoria</span>
+                    <i class="bi bi-chevron-right ms-auto"></i>
+                </a>`;
+        } else if (aviso) {
+            aviso.remove();
         }
 
-        const tbody = document.getElementById('tbodyVinculosEdicao');
-        if (!data.vinculosEdicao || data.vinculosEdicao.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="3" class="text-center text-muted py-4 small">Nenhuma relação de edições registrada até o momento.</td></tr>';
+        renderizarEdicoes(data.vinculosEdicao || []);
+    } catch (err) {
+        mostrarErroApi(err);
+    }
+
+    // Uma linha por obra: a edição atual em destaque e, embaixo, a que ela substitui.
+    function renderizarEdicoes(vinculos) {
+        const lista = document.getElementById('listaEdicoes');
+        if (vinculos.length === 0) {
+            lista.innerHTML = '<li class="list-group-item bg-transparent text-muted small py-4 text-center">Nenhuma edição atualizada registrada.</li>';
             return;
         }
 
-        tbody.innerHTML = data.vinculosEdicao.map(v => `
-            <tr>
-                <td class="small text-muted">${escapeHtml(v.obraTitulo || '—')}</td>
-                <td class="small">
-                    <a href="/PublicacaoDetalhe/${v.publicacaoAntigaId}" class="text-decoration-none text-body">
-                        ${escapeHtml(v.publicacaoAntigaTitulo)}
-                    </a>
-                </td>
-                <td class="small">
-                    <a href="/PublicacaoDetalhe/${v.publicacaoRecenteId}" class="fw-semibold text-decoration-none">
-                        ${escapeHtml(v.publicacaoRecenteTitulo)}
-                    </a>
-                    ${v.maisRecente ? '<span class="obs-tag obs-tag-success ms-1">Atual</span>' : ''}
-                </td>
-            </tr>`).join('');
-    } catch (err) {
-        mostrarErroApi(err);
+        lista.innerHTML = vinculos.map(v => `
+            <li class="list-group-item bg-transparent py-3">
+                <a href="/PublicacaoDetalhe/${v.publicacaoRecenteId}" class="fw-semibold text-decoration-none">${escapeHtml(v.publicacaoRecenteTitulo)}</a>
+                ${v.maisRecente ? '<span class="obs-tag obs-tag-success ms-1">Atual</span>' : ''}
+                <div class="meta-line mt-1">
+                    Substitui <a href="/PublicacaoDetalhe/${v.publicacaoAntigaId}" class="text-reset">${escapeHtml(v.publicacaoAntigaTitulo)}</a>
+                </div>
+            </li>`).join('');
     }
 })();
